@@ -1,5 +1,6 @@
 """公式 Argos モデルをローカル配布用に準備する。"""
 import hashlib
+import argparse
 import json
 import shutil
 import urllib.request
@@ -7,7 +8,12 @@ from pathlib import Path
 from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--pairs', nargs='+', choices=['en_zh', 'ja_en'], default=['en_zh', 'ja_en'])
+args = parser.parse_args()
 for pair, version in [("en_zh", "1_9"), ("ja_en", "1_1")]:
+    if pair not in args.pairs:
+        continue
     url = f"https://argos-net.com/v1/translate-{pair}-{version}.argosmodel"
     archive = root / "build" / "model-downloads" / f"{pair}.argosmodel"
     archive.parent.mkdir(parents=True, exist_ok=True)

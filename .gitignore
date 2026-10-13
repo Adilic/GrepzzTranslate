@@ -6,6 +6,8 @@ __pycache__/
 build/
 dist/
 data/
+!tests/data/
+!tests/data/*.json
 logs/
 *.log
 config.json

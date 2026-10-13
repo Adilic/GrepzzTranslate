@@ -124,8 +124,15 @@ def run_self_test(app, paths) -> int:
                 saved.setData(fmt, original.data(fmt))
         try:
             selection_samples = ["book", "I am reading a book.", "今日はいい天気です。"]
-            if controller.worker.lookup.translation.japanese_model.available():
+            if (controller.worker.lookup.translation.japanese_model.available()
+                    or controller.worker.lookup.translation.japanese_direct.available()):
                 selection_samples.append("自分をけなさないでください。")
+            if controller.worker.lookup.translation.japanese_direct.available():
+                selection_samples.extend([
+                    "この本は難しい。しかし、読む価値がないわけではない。",
+                    "現実から目をそむけずに、世の中と関わっていく。",
+                    "If it doesn’t rain, I’ll go to the library tomorrow.",
+                ])
             for index, text in enumerate(selection_samples):
                 controller.popup.hide()
                 window.show()
@@ -177,6 +184,12 @@ def run_self_test(app, paths) -> int:
                 if text == "自分をけなさないでください。":
                     assert any(word in result.meaning for word in ("轻视", "小看", "贬低", "贬损")), "日语关键动词误译"
                     assert "不要" in result.meaning or "别" in result.meaning, "日语否定丢失"
+                expected = {
+                    "この本は難しい。しかし、読む価値がないわけではない。": ("不是没有", "价值"),
+                    "現実から目をそむけずに、世の中と関わっていく。": ("不逃避现实",),
+                    "If it doesn’t rain, I’ll go to the library tomorrow.": ("不下雨", "图书馆"),
+                }.get(text, ())
+                assert all(word in result.meaning for word in expected), "关键条件或否定丢失"
                 assert clipboard.text() == "selection self-test sentinel"
                 assert controller.popup.isVisible()
                 settle(0.2)  # Let the scroll area lay out and paint before capturing evidence.

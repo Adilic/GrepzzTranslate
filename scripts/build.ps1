@@ -16,7 +16,13 @@ Copy-Item -LiteralPath 'resources\dictionaries\english.db', 'resources\dictionar
 $sudachiDictionary = & $pythonExe -c "import sudachidict_core; print(sudachidict_core.__path__[0])"
 if ($LASTEXITCODE -ne 0) { throw '找不到 Sudachi 字典' }
 Copy-Item -LiteralPath (Join-Path $sudachiDictionary 'resources\system.dic') -Destination "$bundle\resources\sudachi\system.dic"
-if (-not $JapaneseModelPath -and (Test-Path -LiteralPath 'resources\translation\ja_en_lfm\metadata.json')) {
+$directJapanese = $false
+if (-not $JapaneseModelPath -and (Test-Path -LiteralPath 'resources\translation\ja_zh_nano')) {
+    & $pythonExe -c "from pathlib import Path; from grepzztranslate.japanese_direct import JapaneseDirectService; raise SystemExit(0 if JapaneseDirectService(Path('resources/translation/ja_zh_nano')).available() else 1)"
+    if ($LASTEXITCODE -ne 0) { throw '日中直译模型资源不完整，请运行 scripts/install_japanese_direct.py' }
+    $directJapanese = $true
+}
+if (-not $directJapanese -and -not $JapaneseModelPath -and (Test-Path -LiteralPath 'resources\translation\ja_en_lfm\metadata.json')) {
     $JapaneseModelPath = Join-Path $projectRoot 'resources\translation\ja_en_lfm'
 }
 $pairs = @('en_zh')
@@ -24,12 +30,13 @@ if ($JapaneseModelPath) {
     $JapaneseModelPath = (Resolve-Path -LiteralPath $JapaneseModelPath).Path
     & $pythonExe -c "import sys; from pathlib import Path; from grepzztranslate.japanese_model import JapaneseModelService; raise SystemExit(0 if JapaneseModelService(Path(sys.argv[1])).available() else 1)" $JapaneseModelPath
     if ($LASTEXITCODE -ne 0) { throw '可选日语模型资源不完整，请重新运行 scripts/install_japanese_model.py' }
-} else {
+} elseif (-not $directJapanese) {
     $pairs += 'ja_en'
 }
 foreach ($pair in $pairs) {
     if (-not (Test-Path "resources\translation\$pair\model\model.bin")) { throw '请先运行 scripts/install_translation_models.py 下载离线翻译模型' }
 }
+if ($directJapanese) { $pairs += 'ja_zh_nano' }
 $translationBundle = Join-Path $bundle 'resources\translation'
 New-Item -ItemType Directory -Force -Path $translationBundle | Out-Null
 foreach ($pair in $pairs) {
@@ -51,7 +58,7 @@ Copy-Item -LiteralPath 'README.md', 'THIRD_PARTY_NOTICES.md' -Destination $bundl
 $releaseBundle = Join-Path $projectRoot 'dist\GrepzzTranslate'
 New-Item -ItemType Directory -Force -Path $releaseBundle | Out-Null
 # Archive previously packaged model candidates so they do not inflate the release.
-foreach ($oldPair in @('ja_en', 'ja_zh', 'ja_en_lfm')) {
+foreach ($oldPair in @('ja_en', 'ja_zh', 'ja_en_lfm', 'ja_zh_nano')) {
     $oldPath = Join-Path $releaseBundle "resources\translation\$oldPair"
     if ($oldPair -notin $pairs -and (Test-Path -LiteralPath $oldPath)) {
         $backupPath = Join-Path $projectRoot ('build\model-backups\' + [guid]::NewGuid().ToString('N') + '\' + $oldPair)

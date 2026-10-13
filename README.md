@@ -6,7 +6,7 @@
 
 Windows 本地英语 / 日语阅读翻译工具。**选中文字后按 Alt + 1**，直接查词或翻译，无需截图、无需手动复制；无法选中文字时，仍可按 **Alt + Q** 截图翻译。看完点击窗口外即可继续阅读，Esc 也可关闭。
 
-**v0.1.7 日语模型更新**：支持 LFM2-350M-ENJP-MT Q4_K_M（日英专用，权重 229,310,240 字节，约 229 MB / 219 MiB），接上现有英中模型输出中文，并保留 Sudachi 注音。短句在开发机通常约 0.6～0.8 秒，首次加载更慢；**复杂否定和长句仍可能译反，尚不能作为可靠的整页阅读译文**。模型采用 **LFM Open License v1.0**，属于开放权重许可，含商业营收限制，**不是 Apache/MIT**。当前主项目和主程序已使用此模型；未安装新模型的开发环境仍兼容原有模型。来源、对比和实际译文见 [日语模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。
+**v0.1.8 日中直译**：主程序使用 NanoSakura-0.3B INT8，直接把日语译成中文，同时保留 Sudachi 注音。权重约 **291 MB**，含分词器及元数据约 **296 MB**；英语继续使用已有词典和英中模型。开发机加载后短句通常约 0.1～0.3 秒，首次加载约 1.5～2 秒。模型卡声明 MIT 许可，来源和完整输出见 [日语模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。否定句比旧版本明显改善，孤立生词和细节仍可能误译。另修复英文排版撇号 `’` 导致否定或条件漏译的问题。
 
 **阅读浮窗**：看完后直接点击窗口外任意位置即可收起，点击会继续传给原窗口；切换应用同样收起。识别过程中点击外部会取消这次结果的显示，识别结束不会再弹回来。Esc 仍可关闭。默认使用浅色、薄荷绿和圆角阴影，OCR 原文修正框默认隐藏，点击右上角“修正”再展开。
 
@@ -14,7 +14,7 @@ Windows 本地英语 / 日语阅读翻译工具。**选中文字后按 Alt + 1**
 
 **v0.1.1**：英语已接入 ECDICT 的 770,611 条词条，修复普通单词（例如 `Windows`）查不到的问题。浮窗顶部显示 OCR 原文，可用键盘修正后按 Enter 重查。单词和已收录短语优先查词典；v0.1.4 中未收录的英文短语、句子及日语文本使用离线模型生成中文。日语词典仍是小型演示词库。
 
-**v0.1.4 离线短语与整句翻译**：英文直接译成中文，日语经英语中转为中文。译文优先显示，原文保留在下方。首次使用会加载本地模型，之后复用；不上传文字或截图。每次最多 1200 字符，过长选区请分段。机器译文可能出错，日语中转可能丢失细节。
+**v0.1.4 离线短语与整句翻译**：英文直接译成中文，旧版本日语经英语中转为中文；v0.1.8 改为日中直译。译文优先显示，原文保留在下方。首次使用会加载本地模型，之后复用；不上传文字或截图。每次最多 1200 字符，过长选区请分段。机器译文可能出错，日语中转可能丢失细节。
 
 **v0.1.5 日语注音**：日语结果优先显示带假名的原文，含汉字词语上方显示读音，下方保留中文译文。竖排截图识别后在浮窗中横排展示；注音由本地 Sudachi 生成，专名、多音字和 OCR 误字仍可能影响读音。
 
@@ -43,7 +43,8 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
 .\.venv\Scripts\python.exe scripts/build_demo_dictionaries.py
 .\.venv\Scripts\python.exe scripts/install_ecdict.py
-.\.venv\Scripts\python.exe scripts/install_translation_models.py
+.\.venv\Scripts\python.exe scripts/install_translation_models.py --pairs en_zh
+.\.venv\Scripts\python.exe scripts/install_japanese_direct.py
 .\.venv\Scripts\python.exe run.py
 ```
 
@@ -97,15 +98,21 @@ Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
 
 短语和句子由 resources/translation 中的离线模型翻译，CPU 推理，不依赖在线接口。只有开发环境未装模型时才回退为逐词释义，并明确标注不是整句翻译。
 
-### 可选日语模型的安装与迁移
+### 当前日中模型的安装与迁移
 
-在了解并接受 [模型许可](https://huggingface.co/LiquidAI/LFM2-350M-ENJP-MT-GGUF/blob/main/LICENSE) 后，可安装较新的日语模型：
+运行 `.\.venv\Scripts\python.exe scripts/install_japanese_direct.py` 安装日中模型，或直接运行 `scripts/setup-dev.ps1` 自动准备英语及日语资源。安装固定版本 ONNX 和分词器数据并校验散列，不执行模型仓库的 Python 文件。应用使用本地 ONNX Runtime CPU 推理，关闭遥测，不联网下载资源，也不需要 PyTorch。
+
+第二台电脑复制完整 `resources/translation/ja_zh_nano/` 和 `resources/translation/en_zh/`，再运行环境安装脚本即可。也可以只 pull 代码，运行 setup-dev 重新下载资源。构建默认只带这两组模型，不再附带 LFM 和其他失败候选；个人配置和历史保留。
+
+### 旧版 LFM 模型（兼容安装）
+
+以下仅供需要恢复旧后端的环境使用，当前默认安装不需要执行。使用前请了解并接受 [模型许可](https://huggingface.co/LiquidAI/LFM2-350M-ENJP-MT-GGUF/blob/main/LICENSE)：
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/install_japanese_model.py
 ```
 
-安装脚本从固定版本下载并校验官方 GGUF 权重和官方 llama.cpp Windows CPU 运行文件，保存到 `resources/translation/ja_en_lfm/`。运行时调用本地隐藏进程，并强制使用离线模式，不启动 HTTP 服务，不需要安装 PyTorch、Ollama 或模型仓库的 Python 代码。资源完整时优先使用此模型；未安装时兼容原有 Argos 日英模型。模型运行出错会明确提示。
+安装脚本从固定版本下载并校验官方 GGUF 权重和官方 llama.cpp Windows CPU 运行文件，保存到 `resources/translation/ja_en_lfm/`。运行时调用本地隐藏进程，并强制使用离线模式，不启动 HTTP 服务，不需要安装 PyTorch、Ollama 或模型仓库的 Python 代码。未安装当前日中模型时兼容此模型，再兼容原有 Argos 日英模型。模型运行出错会明确提示。
 
 两台电脑迁移时复制整个 `resources/translation/ja_en_lfm/`，包括 `runtime/`、元数据、来源记录和许可；同时保留 `resources/translation/en_zh/`。或者在第二台电脑运行上述安装脚本重新下载。权重和运行程序不上传 GitHub，安装脚本和代码会同步。打包时仅包含选中的模型；失败候选及 PyTorch 测试环境不进入发行包。
 

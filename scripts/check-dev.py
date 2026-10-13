@@ -54,7 +54,7 @@ def ocr():
 
 
 check("Python", python_version)
-for module in ("PySide6", "ctranslate2", "sentencepiece", "sudachipy", "grepzztranslate"):
+for module in ("PySide6", "ctranslate2", "sentencepiece", "sudachipy", "onnxruntime", "tokenizers", "grepzztranslate"):
     check(module, lambda name=module: importlib.import_module(name).__file__)
 check("词库", dictionaries)
 check("日语注音", japanese_reading)

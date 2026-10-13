@@ -48,8 +48,8 @@ Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
 从当前项目根目录复制这些文件到第二台克隆目录的相同位置：
 
 - resources/dictionaries/english.db、japanese.db
-- 整个 resources/translation/（包含模型、分词器、metadata 和来源说明）
-- 可选：data/downloads/ecdict.csv、build/model-downloads/，仅用于以后重新生成资源。
+- resources/translation/en_zh/ 和 resources/translation/ja_zh_nano/ 两个完整文件夹（包含模型、分词器、metadata 和来源说明）。其余旧模型不需要复制。
+- 可选：data/downloads/ecdict.csv，仅用于以后重新生成英语词库。build/ 中的候选模型和下载缓存无需迁移。
 
 然后仍然执行 setup-dev.ps1；它会安装第二台电脑自己的 Python 依赖，并复用上述完整资源。Sudachi 字典通过 Python 依赖安装，开发时无须从发行包搬出 system.dic。Windows OCR 必须在第二台电脑安装。
 
@@ -95,9 +95,9 @@ Alt+Q → hotkey.py → capture.py 截图框选
 点击外部 → outside_click.py → 隐藏浮窗，后台继续运行
 ```
 
-截图识别、读音、翻译是三件不同的事：OCR 错一个汉字，后续注音和译文都可能错；读音由 Sudachi 提供，不是翻译模型生成。日语机器翻译通过日→英→中，不能把它当成精确词典。日语 SQLite 只有少量演示释义，不代表只能注音这些词。
+截图识别、读音、翻译是三件不同的事：OCR 错一个汉字，后续注音和译文都可能错；读音由 Sudachi 提供，不是翻译模型生成。当前日语机器翻译为日→中，旧版本为日→英→中；不能把模型当成精确词典。日语 SQLite 只有少量演示释义，不代表只能注音这些词。
 
-v0.1.7 主项目及日常 EXE 已接入 LFM2 日英模型：`japanese_model.py` 调用本地隐藏的 llama.cpp completion 进程，`translation.py` 再调用英中模型。它保存在 `resources/translation/ja_en_lfm/`，完整复制即可跨电脑使用；缺少此目录时兼容原来的 `ja_en/`。该模型采用 LFM Open License v1.0，含商业营收限制，不是 Apache/MIT；许可和安装说明见 README；复杂否定仍有已知误译。运行时无须 PyTorch，测试转换环境 `build/model-eval-env/` 不迁移、不打包。Git 仅同步安装脚本和代码，模型可由 `scripts/install_japanese_model.py` 固定版本重建。
+v0.1.8 主项目及日常 EXE 使用 NanoSakura 日中直译：`japanese_direct.py` 通过本地 ONNX Runtime 推理，分词器直接读取 JSON，模型首次加载后复用。资源为 `resources/translation/ja_zh_nano/`，使用 `scripts/install_japanese_direct.py` 固定版本重建，模型卡声明 MIT。同时保留英语所需 `en_zh/`；setup-dev 会自动准备这两组模型。旧 LFM 后端仅用于兼容未装新模型的环境，不进入当前默认发行包。下载的评估候选与 `build/model-eval-env/` 不迁移、不打包。
 
 Qt 主线程负责界面和快捷键，QThread 中的 worker 负责 OCR 和查询。请求编号用于防止关闭浮窗后旧结果重新出现。查词模型延迟加载并复用，实际运行不访问翻译服务。
 

@@ -21,14 +21,14 @@ if (-not $SkipDownloads) {
     if ($LASTEXITCODE -ne 0) { Invoke-CheckedPython scripts/install_ecdict.py }
     $modelsComplete = $true
     $translationPairs = @('en_zh')
-    & $pythonExe -c "from pathlib import Path; from grepzztranslate.japanese_model import JapaneseModelService; raise SystemExit(0 if JapaneseModelService(Path('resources/translation/ja_en_lfm')).available() else 1)"
-    if ($LASTEXITCODE -ne 0) { $translationPairs += 'ja_en' }
+    & $pythonExe -c "from pathlib import Path; from grepzztranslate.japanese_direct import JapaneseDirectService; raise SystemExit(0 if JapaneseDirectService(Path('resources/translation/ja_zh_nano')).available() else 1)"
+    if ($LASTEXITCODE -ne 0) { Invoke-CheckedPython scripts/install_japanese_direct.py }
     foreach ($pair in $translationPairs) {
         foreach ($file in @('model\model.bin', 'sentencepiece.model', 'metadata.json')) {
             if (-not (Test-Path -LiteralPath "resources\translation\$pair\$file")) { $modelsComplete = $false }
         }
     }
-    if (-not $modelsComplete) { Invoke-CheckedPython scripts/install_translation_models.py }
+    if (-not $modelsComplete) { Invoke-CheckedPython scripts/install_translation_models.py --pairs en_zh }
 }
 Invoke-CheckedPython scripts/check-dev.py
 Write-Output '开发环境就绪。启动源码：.\.venv\Scripts\python.exe run.py'

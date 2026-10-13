@@ -115,9 +115,9 @@ def test_real_optional_japanese_lookup_keeps_original_and_reading(source, words)
     from grepzztranslate.paths import PathManager
     from grepzztranslate.resources import ResourceManager
     service = LookupService(ResourceManager(PathManager(Path(os.environ["GREPZZ_JAPANESE_TEST_RESOURCES"]))))
-    assert service.translation.japanese_model.available()
+    assert service.translation.japanese_model.available() or service.translation.japanese_direct.available()
     result = service.lookup(source)
     assert result.translated and any(word in result.meaning for word in words)
     assert result.normalized_text == source
-    assert result.reading and result.tokens and "LFM2" in result.source
+    assert result.reading and result.tokens and any(name in result.source for name in ("LFM2", "NanoSakura"))
     assert "[end of text]" not in result.meaning and "<|" not in result.meaning

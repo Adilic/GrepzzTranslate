@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "source": "自分をけなさない",
+    "reference": "不要贬低自己。",
+    "english": "Don't belittle yourself.",
+    "chinese": "别轻视自己",
+    "seconds": 1.625
+  },
+  {
+    "id": 2,
+    "source": "自分をけなさないでください。",
+    "reference": "请不要贬低自己。",
+    "english": "Please don’t belittle me.",
+    "chinese": "请不要轻视我。",
+    "seconds": 1.188
+  },
+  {
+    "id": 3,
+    "source": "彼は私をけなした。",
+    "reference": "他贬低了我。",
+    "english": "He scorned me.",
+    "chinese": "他鄙视我",
+    "seconds": 1.234
+  },
+  {
+    "id": 4,
+    "source": "他人と自分を比べない。",
+    "reference": "不要把自己和别人比较。",
+    "english": "Don't compare yourself to others.",
+    "chinese": "别把自己跟别人比",
+    "seconds": 1.156
+  },
+  {
+    "id": 5,
+    "source": "失敗しても、自分を責める必要はありません。",
+    "reference": "即使失败，也不必责备自己。",
+    "english": "Even if you fail, you don’t have to blame yourself.",
+    "chinese": "即使失败,你也不必自责。",
+    "seconds": 1.297
+  },
+  {
+    "id": 6,
+    "source": "現実から目をそむけずに、世の中と関わっていく。",
+    "reference": "不逃避现实，参与这个世界。",
+    "english": "To engage with the world without turning a blind eye to reality.",
+    "chinese": "与世界交往而不对现实视而不见。",
+    "seconds": 1.343
+  },
+  {
+    "id": 7,
+    "source": "彼が来ないとは限らない。",
+    "reference": "他未必不来。",
+    "english": "It’s not guaranteed that he won’t come.",
+    "chinese": "他不会来,",
+    "seconds": 1.282
+  },
+  {
+    "id": 8,
+    "source": "高いからといって、品質がよいとは限りません。",
+    "reference": "价格高不一定质量好。",
+    "english": "High quality does not necessarily mean good quality.",
+    "chinese": "高质量并不一定意味着良好质量。",
+    "seconds": 1.235
+  },
+  {
+    "id": 9,
+    "source": "この薬を飲んではいけません。",
+    "reference": "不可以服用这种药。",
+    "english": "You must not drink this medicine.",
+    "chinese": "你不能喝这种药。",
+    "seconds": 1.172
+  },
+  {
+    "id": 10,
+    "source": "この薬を飲まなければなりません。",
+    "reference": "必须服用这种药。",
+    "english": "You must take this medicine.",
+    "chinese": "你必须服药",
+    "seconds": 1.156
+  },
+  {
+    "id": 11,
+    "source": "まだ読み終わっていません。",
+    "reference": "还没有读完。",
+    "english": "I haven’t finished reading it yet.",
+    "chinese": "我还没有读完。",
+    "seconds": 1.282
+  },
+  {
+    "id": 12,
+    "source": "もう読み終わりました。",
+    "reference": "已经读完了。",
+    "english": "I'm done reading it.",
+    "chinese": "我读完了",
+    "seconds": 1.281
+  },
+  {
+    "id": 13,
+    "source": "彼女は彼に本を貸した。",
+    "reference": "她把书借给了他。",
+    "english": "She lent him the book.",
+    "chinese": "她借给他的书。",
+    "seconds": 1.219
+  },
+  {
+    "id": 14,
+    "source": "彼女は彼から本を借りた。",
+    "reference": "她向他借了书。",
+    "english": "She borrowed a book from him.",
+    "chinese": "她向他借了本书",
+    "seconds": 1.14
+  },
+  {
+    "id": 15,
+    "source": "彼の意見に賛成したわけではない。",
+    "reference": "并不意味着赞同他的意见。",
+    "english": "I did not agree with his opinion.",
+    "chinese": "我不同意他的意见。",
+    "seconds": 1.094
+  },
+  {
+    "id": 16,
+    "source": "誰もが成功するわけではない。",
+    "reference": "并非所有人都会成功。",
+    "english": "Not everyone succeeds.",
+    "chinese": "不是每个人都能成功",
+    "seconds": 1.14
+  },
+  {
+    "id": 17,
+    "source": "何もしないより、少しでも始めたほうがいい。",
+    "reference": "比起什么都不做，哪怕开始做一点也更好。",
+    "english": "It’s better to start even a little than not at all.",
+    "chinese": "最好开始一点,",
+    "seconds": 1.203
+  },
+  {
+    "id": 18,
+    "source": "雨が降らなければ、明日は図書館へ行きます。",
+    "reference": "如果不下雨，明天去图书馆。",
+    "english": "If it doesn’t rain, I’ll go to the library tomorrow.",
+    "chinese": "我明天会去图书馆,",
+    "seconds": 1.282
+  },
+  {
+    "id": 19,
+    "source": "昨日は三冊借りたが、今日は一冊も借りなかった。",
+    "reference": "昨天借了三本，今天一本也没借。",
+    "english": "I borrowed three books yesterday, but not one today.",
+    "chinese": "我昨天借了三本书 但今天没有一本",
+    "seconds": 1.25
+  },
+  {
+    "id": 20,
+    "source": "この本は難しい。しかし、読む価値がないわけではない。",
+    "reference": "这本书很难，但并非没有阅读价值。",
+    "english": "This book is difficult, but it’s not worth reading.",
+    "chinese": "这本书很困难,",
+    "seconds": 1.234
+  },
+  {
+    "id": 21,
+    "source": "今日はいい天気です。",
+    "reference": "今天天气很好。",
+    "english": "It's a beautiful day today.",
+    "chinese": "今日清净.",
+    "seconds": 1.141
+  },
+  {
+    "id": 22,
+    "source": "ありがとうございます。",
+    "reference": "谢谢。",
+    "english": "Thank you.",
+    "chinese": "谢谢",
+    "seconds": 1.032
+  },
+  {
+    "id": 23,
+    "source": "彼女は機知と洞察に富んでいる。",
+    "reference": "她机智而有洞察力。",
+    "english": "She is full of wit and insight.",
+    "chinese": "她充满智慧和洞察力。",
+    "seconds": 1.171
+  },
+  {
+    "id": 24,
+    "source": "習慣を変えるには時間がかかる。すぐに結果が出なくても、焦らずに続けることが大切だ。",
+    "reference": "改变习惯需要时间。即使不能马上见效，也要不急躁地坚持。",
+    "english": "Changing habits takes time. Even if the results don’t come right away, it’s important to keep going without getting impatient.",
+    "chinese": "改变习惯需要时间。 即使结果不马上来,",
+    "seconds": 1.469
+  },
+  {
+    "id": 25,
+    "source": "本書は、多くの人びとからのよい影響を受けて出来上がった。とりわけ、心理学者アルバート・エリスの著作、現実から目をそむけずに世の中と関わっていくことを提唱する哲学者・思想家からの影響は大きかった。",
+    "reference": "本书受到许多人的积极影响，尤其受到阿尔伯特·埃利斯和主张不逃避现实、参与世界的哲学家及思想家的影响。",
+    "english": "This book was created under the influence of many people. In particular, the influence of the psychologist Albert Ellis’s works—who advocated for engaging with the world without turning a blind eye to reality—and the philosopher and thinker who emphasized the importance of staying involved with the world were especially significant.",
+    "chinese": "这本书是在许多人的影响下创作的. 特别是,心理学家阿尔伯特·埃利斯的作品——他主张与世界接触而不对现实视而不见——以及强调与世界保持联系的重要性的哲学家和思想家的影响力尤其显著。",
+    "seconds": 2.265
+  }
+]

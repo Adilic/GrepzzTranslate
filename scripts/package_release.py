@@ -1,11 +1,13 @@
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+import tomllib
 
 root = Path(__file__).resolve().parents[1]
 bundle = root / "dist" / "GrepzzTranslate"
 if not (bundle / "GrepzzTranslate.exe").exists():
     raise SystemExit("请先运行 scripts/build.ps1")
-target = root / "dist" / "GrepzzTranslate-v0.1.6-windows-x64.zip"
+version = tomllib.loads((root / 'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+target = root / "dist" / f"GrepzzTranslate-v{version}-windows-x64.zip"
 with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     for path in sorted(bundle.rglob("*")):
         relative = path.relative_to(bundle)

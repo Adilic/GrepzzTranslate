@@ -58,3 +58,17 @@ def test_dictionary_still_preferred():
     root = Path(__file__).resolve().parents[1]
     result = LookupService(ResourceManager(PathManager(root))).lookup("apple")
     assert result.meaning and not result.translated
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("If it doesn’t rain, I’ll go to the library tomorrow.", ("不下雨", "图书馆")),
+    ("It’s not guaranteed that he won’t come.", ("不能保证", "不会来")),
+])
+def test_typographic_apostrophes_keep_negation(text, expected):
+    root = Path(__file__).resolve().parents[1]
+    service = LookupService(ResourceManager(PathManager(root)))
+    if not service.translation.available("English"):
+        pytest.skip("Install offline models for integration tests")
+    result = service.lookup(text)
+    assert result.translated and all(word in result.meaning for word in expected)
+    assert result.normalized_text == text
