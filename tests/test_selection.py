@@ -15,6 +15,7 @@ class Backend:
     revision = 10
     held = False
     copies = 0
+    masks = 0
     owner_matches = True
 
     def foreground(self):
@@ -28,6 +29,9 @@ class Backend:
 
     def keys_down(self):
         return self.held
+
+    def mask_alt(self):
+        self.masks += 1
 
     def copy(self):
         self.copies += 1
@@ -91,6 +95,31 @@ def test_no_selection_does_not_translate_old_clipboard(reader):
     r.poll()
     assert errors and not selected
     assert clipboard.text() == "previous clipboard"
+
+
+def test_alt_is_masked_before_release_so_reader_menu_stays_closed(reader):
+    r, backend, _, _, _, _ = reader
+    backend.held = True
+    r.start()
+    assert backend.masks == 1 and backend.copies == 0
+
+
+def test_dropped_copy_is_retried_once(reader):
+    r, backend, clipboard, now, selected, errors = reader
+    r.start()
+    r.poll()
+    assert backend.copies == 1
+    now[0] = 0.6
+    r.poll()
+    now[0] = 0.8
+    r.poll()
+    assert backend.copies == 2 and not errors
+    copied = QMimeData()
+    copied.setText("hedged")
+    clipboard.setMimeData(copied)
+    backend.revision += 1
+    r.poll()
+    assert selected == ["hedged"] and clipboard.text() == "previous clipboard"
 
 
 def test_window_switch_cancels_without_copying(reader):

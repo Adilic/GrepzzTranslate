@@ -168,7 +168,9 @@ def run_self_test(app, paths) -> int:
                 clipboard.setText("selection self-test sentinel")
                 count = len(results)
                 keys = (_Input * 4)()
-                for event, (vk, flags) in zip(keys, [(0x12, 0), (0x31, 0), (0x31, 2), (0x12, 2)]):
+                # Release Alt before "1", as people often do; this is the order that used to
+                # leave real browsers with a lone Alt tap and focus on their menu.
+                for event, (vk, flags) in zip(keys, [(0x12, 0), (0x31, 0), (0x12, 2), (0x31, 2)]):
                     event.type = 1
                     event.payload.keyboard = _Keyboard(vk, 0, flags, 0, 0)
                 assert controller.selection.backend.api.SendInput(4, keys, ctypes.sizeof(_Input)) == 4

@@ -28,7 +28,7 @@ Windows 本地英语 / 日语阅读翻译工具。**选中文字后按 Alt + 1**
 4. 点击阅读器中任意窗口外位置，结果收起；下一次选词后再按 Alt+1。
 5. 没选中文字、PDF 禁止复制或只是扫描图片时，不会拿旧剪贴板内容翻译，改用 Alt+Q 截图。
 
-Alt+1 固定用于划词，截图快捷键不能设成 Alt+1。读取时会等待 Alt 等按键松开；期间切换窗口会取消读取。阅读器和本工具应以相同权限运行，Windows 会限制向权限更高的程序模拟按键（[Microsoft SendInput 说明](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput)）。不需要浏览器扩展。剪贴板管理器、禁止复制的阅读器可能影响读取。
+Alt+1 固定用于划词，截图快捷键不能设成 Alt+1。按下 Alt+1 时会先补发一个未分配的屏蔽键，避免松开 Alt 时浏览器把焦点移到菜单按钮、导致 Ctrl+C 没有送到页面（v0.1.9 修复）；读取时会等待 Alt 等按键松开，复制未生效时会自动重试一次；期间切换窗口会取消读取。阅读器和本工具应以相同权限运行，Windows 会限制向权限更高的程序模拟按键（[Microsoft SendInput 说明](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput)）。不需要浏览器扩展。剪贴板管理器、禁止复制的阅读器可能影响读取。
 
 ## 快速运行
 
