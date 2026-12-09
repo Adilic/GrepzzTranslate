@@ -124,11 +124,9 @@ def run_self_test(app, paths) -> int:
                 saved.setData(fmt, original.data(fmt))
         try:
             selection_samples = ["book", "I am reading a book.", "今日はいい天気です。"]
-            if (controller.worker.lookup.translation.japanese_model.available()
-                    or controller.worker.lookup.translation.japanese_direct.available()):
-                selection_samples.append("自分をけなさないでください。")
             if controller.worker.lookup.translation.japanese_direct.available():
                 selection_samples.extend([
+                    "自分をけなさないでください。",
                     "この本は難しい。しかし、読む価値がないわけではない。",
                     "現実から目をそむけずに、世の中と関わっていく。",
                     "If it doesn’t rain, I’ll go to the library tomorrow.",

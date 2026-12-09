@@ -34,13 +34,14 @@ Alt+1 固定用于划词，截图快捷键不能设成 Alt+1。按下 Alt+1 时�
 
 已有打包程序时，双击项目根目录的「启动 GrepzzTranslate」快捷方式，或运行 `dist/GrepzzTranslate/GrepzzTranslate.exe`。请保留同目录下的 `_internal` 和 `resources` 文件夹，不要单独移动 exe。v0.1.3 修复缺资源启动后一直等待的问题，识别超时也会明确提示重试。
 
-开发要求：Windows 10 / 11 x64、Python 3.12+。当前验证环境为 Python 3.12 x64。所有依赖使用预编译 wheel，不需要 Visual Studio。
+开发要求：Windows 10 / 11 x64、Python 3.12 x64（需带 `py` 启动器，设置脚本会检查版本）。所有依赖使用预编译 wheel，不需要 Visual Studio。
 
-在项目目录的 PowerShell 中执行：
+推荐直接运行 `powershell -ExecutionPolicy Bypass -File scripts/setup-dev.ps1`，它会完成下面全部步骤并做最终检查。手动安装时在项目目录的 PowerShell 中执行：
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.lock.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
 .\.venv\Scripts\python.exe scripts/build_demo_dictionaries.py
 .\.venv\Scripts\python.exe scripts/install_ecdict.py
 .\.venv\Scripts\python.exe scripts/install_translation_models.py --pairs en_zh
@@ -102,19 +103,7 @@ Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
 
 运行 `.\.venv\Scripts\python.exe scripts/install_japanese_direct.py` 安装日中模型，或直接运行 `scripts/setup-dev.ps1` 自动准备英语及日语资源。安装固定版本 ONNX 和分词器数据并校验散列，不执行模型仓库的 Python 文件。应用使用本地 ONNX Runtime CPU 推理，关闭遥测，不联网下载资源，也不需要 PyTorch。
 
-第二台电脑复制完整 `resources/translation/ja_zh_nano/` 和 `resources/translation/en_zh/`，再运行环境安装脚本即可。也可以只 pull 代码，运行 setup-dev 重新下载资源。构建默认只带这两组模型，不再附带 LFM 和其他失败候选；个人配置和历史保留。
-
-### 旧版 LFM 模型（兼容安装）
-
-以下仅供需要恢复旧后端的环境使用，当前默认安装不需要执行。使用前请了解并接受 [模型许可](https://huggingface.co/LiquidAI/LFM2-350M-ENJP-MT-GGUF/blob/main/LICENSE)：
-
-```powershell
-.\.venv\Scripts\python.exe scripts/install_japanese_model.py
-```
-
-安装脚本从固定版本下载并校验官方 GGUF 权重和官方 llama.cpp Windows CPU 运行文件，保存到 `resources/translation/ja_en_lfm/`。运行时调用本地隐藏进程，并强制使用离线模式，不启动 HTTP 服务，不需要安装 PyTorch、Ollama 或模型仓库的 Python 代码。未安装当前日中模型时兼容此模型，再兼容原有 Argos 日英模型。模型运行出错会明确提示。
-
-两台电脑迁移时复制整个 `resources/translation/ja_en_lfm/`，包括 `runtime/`、元数据、来源记录和许可；同时保留 `resources/translation/en_zh/`。或者在第二台电脑运行上述安装脚本重新下载。权重和运行程序不上传 GitHub，安装脚本和代码会同步。打包时仅包含选中的模型；失败候选及 PyTorch 测试环境不进入发行包。
+程序只使用这两组模型：`resources/translation/en_zh/`（英→中，Argos）和 `resources/translation/ja_zh_nano/`（日→中，NanoSakura）。第二台电脑先把这两个完整文件夹放到相同位置，再运行环境安装脚本即可复用；也可以只 pull 代码，运行 setup-dev 重新下载。早期评估过的 LFM、Argos 日英等候选已从代码中移除，评估记录见 [模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。
 
 ## 配置与数据
 

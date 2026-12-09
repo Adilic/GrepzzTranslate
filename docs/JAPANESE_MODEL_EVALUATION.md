@@ -53,7 +53,7 @@ CAT 的原始输出和修复撇号后的结果分别保留，避免把排版问�
 ## 复现
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/evaluate_japanese_models.py --backend nano --model resources/translation/ja_zh_nano --output build/nano-evaluation.json
+.\.venv\Scripts\python.exe scripts/evaluate_japanese_models.py --output build/nano-evaluation.json
 ```
 
 2026-10-13 复查累计 87 项自动测试通过，包含直译绕过英中模型、关键否定及注音、输入和输出超限、推理超时、错误不泄露查询文本、英文排版撇号回归。2026-10-11 主 EXE 的 14 项桌面自检通过（7 截图、7 划词），保留配置和历史。语义质量仍按上述实际输出人工核对；桌面自检使用测试文本窗口，未覆盖 Chrome PDF 和第二台电脑。

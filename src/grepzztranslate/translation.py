@@ -3,7 +3,6 @@ import json
 import re
 from pathlib import Path
 
-from .japanese_model import JapaneseModelService
 from .japanese_direct import JapaneseDirectService
 
 
@@ -11,15 +10,13 @@ class TranslationService:
     def __init__(self, root: Path):
         self.root = root
         self.models = {}
-        self.japanese_model = JapaneseModelService(root / "ja_en_lfm")
         self.japanese_direct = JapaneseDirectService(root / "ja_zh_nano")
 
     def available(self, language: str) -> bool:
-        if language == "Japanese" and self.japanese_direct.available():
-            return True
-        pairs = ["en_zh"] if language == "English" or self.japanese_model.available() else ["ja_en", "en_zh"]
-        return all((self.root / pair / "model" / "model.bin").is_file()
-                   and (self.root / pair / "sentencepiece.model").is_file() for pair in pairs)
+        if language == "Japanese":
+            return self.japanese_direct.available()
+        return ((self.root / "en_zh" / "model" / "model.bin").is_file()
+                and (self.root / "en_zh" / "sentencepiece.model").is_file())
 
     def translate(self, text: str, language: str) -> str:
         if len(text) > 1200:
@@ -27,10 +24,7 @@ class TranslationService:
         if not self.available(language):
             raise RuntimeError("未安装离线翻译模型，请使用包含 resources/translation 的完整发行版。")
         if language == "Japanese":
-            if self.japanese_direct.available():
-                return self.japanese_direct.translate(text)
-            text = (self.japanese_model.translate(text) if self.japanese_model.available()
-                    else self._translate_pair(text, "ja_en"))
+            return self.japanese_direct.translate(text)
         return self._translate_pair(text, "en_zh")
 
     def _translate_pair(self, text: str, pair: str) -> str:

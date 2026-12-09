@@ -97,7 +97,7 @@ Alt+Q → hotkey.py → capture.py 截图框选
 
 截图识别、读音、翻译是三件不同的事：OCR 错一个汉字，后续注音和译文都可能错；读音由 Sudachi 提供，不是翻译模型生成。当前日语机器翻译为日→中，旧版本为日→英→中；不能把模型当成精确词典。日语 SQLite 只有少量演示释义，不代表只能注音这些词。
 
-v0.1.8 主项目及日常 EXE 使用 NanoSakura 日中直译：`japanese_direct.py` 通过本地 ONNX Runtime 推理，分词器直接读取 JSON，模型首次加载后复用。资源为 `resources/translation/ja_zh_nano/`，使用 `scripts/install_japanese_direct.py` 固定版本重建，模型卡声明 MIT。同时保留英语所需 `en_zh/`；setup-dev 会自动准备这两组模型。旧 LFM 后端仅用于兼容未装新模型的环境，不进入当前默认发行包。下载的评估候选与 `build/model-eval-env/` 不迁移、不打包。
+v0.1.8 主项目及日常 EXE 使用 NanoSakura 日中直译：`japanese_direct.py` 通过本地 ONNX Runtime 推理，分词器直接读取 JSON，模型首次加载后复用。资源为 `resources/translation/ja_zh_nano/`，使用 `scripts/install_japanese_direct.py` 固定版本重建，模型卡声明 MIT。同时保留英语所需 `en_zh/`；setup-dev 会自动准备这两组模型，程序和打包脚本也只认这两组。早期的 LFM、Argos 日英中转后端已移除。
 
 Qt 主线程负责界面和快捷键，QThread 中的 worker 负责 OCR 和查询。请求编号用于防止关闭浮窗后旧结果重新出现。查词模型延迟加载并复用，实际运行不访问翻译服务。
 
