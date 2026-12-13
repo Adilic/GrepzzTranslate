@@ -2,7 +2,10 @@
 import concurrent.futures
 import hashlib
 import json
+import os
 import shutil
+import ssl
+import subprocess
 import time
 import urllib.request
 from pathlib import Path
@@ -25,6 +28,27 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def ensure_certificate_chain(url):
+    """Let Windows fetch a missing intermediate certificate before Python connects.
+
+    Some servers (object.pouta.csc.fi) omit the intermediate. Windows downloads it on
+    first use and caches it in the system store, which Python reads; OpenSSL alone cannot.
+    """
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30).close()
+        return
+    except Exception as error:  # the real download reports any other failure
+        if not isinstance(getattr(error, "reason", None), ssl.SSLCertVerificationError):
+            return
+    print("Python 无法验证证书链，正在让 Windows 补全中间证书…", flush=True)
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "Invoke-WebRequest -UseBasicParsing -Method Head -Uri $env:GREPZZ_CERT_URL | Out-Null"],
+                       env={**os.environ, "GREPZZ_CERT_URL": url}, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 def download(url, destination, size, expected, chunk_size=8 * 1024 * 1024):
     """Resume bounded HTTP ranges, then verify the complete file before use."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -33,6 +57,7 @@ def download(url, destination, size, expected, chunk_size=8 * 1024 * 1024):
         return
     chunks = destination.parent / (destination.name + ".chunks")
     chunks.mkdir(exist_ok=True)
+    ensure_certificate_chain(url)
 
     def part(start):
         end = min(start + chunk_size, size) - 1

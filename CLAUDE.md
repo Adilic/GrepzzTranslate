@@ -20,7 +20,7 @@ Windows 离线屏幕查词工具（英语、日语 → 中文；中文 → 日�
    `Add-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0'`
    `Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'`
    `Add-WindowsCapability -Online -Name 'Language.OCR~~~zh-CN~0.0.1.0'`
-5. **跑测试**：`.\.venv\Scripts\python.exe -m pytest -q`，应全部通过（2026-12-09 为 74 passed）。如果报 `PermissionError` 且路径含 `pytest-of-<用户名>`，那是系统临时目录权限问题，不是代码问题：加 `-p no:cacheprovider --basetemp <一个可写的临时目录>` 重跑。
+5. **跑测试**：`.\.venv\Scripts\python.exe -m pytest -q`，应全部通过（2026-12-13 为 102 passed）。如果报 `PermissionError` 且路径含 `pytest-of-<用户名>`，那是系统临时目录权限问题，不是代码问题：加 `-p no:cacheprovider --basetemp <一个可写的临时目录>` 重跑。
 6. **打包日常使用的 exe**：`powershell -ExecutionPolicy Bypass -File scripts/build.ps1`，生成 `dist/GrepzzTranslate/GrepzzTranslate.exe`。脚本只覆盖程序文件，保留 `dist/GrepzzTranslate/` 里的 `config.json`、`data/`、`logs/`。
 7. **先问**用户有没有从旧电脑带来设置和历史（旧电脑的 `dist/GrepzzTranslate/config.json` 和 `dist/GrepzzTranslate/data/`）。有就在程序没运行时复制到新的 `dist/GrepzzTranslate/` 里。
 8. **先问**要不要在桌面建快捷方式，指向 `dist\GrepzzTranslate\GrepzzTranslate.exe`，工作目录设为同一文件夹。
