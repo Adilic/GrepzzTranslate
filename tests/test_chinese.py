@@ -41,10 +41,32 @@ def test_ocr_prefers_engine_with_its_own_characters():
     assert ocr_candidates(japanese) == {"Japanese": "図書館", "Chinese": "囡書館"}
 
 
+@pytest.mark.parametrize("ja, zh, expected", [
+    # Real dark-mode screen captures at 150% scaling: the Japanese engine rewrites hanzi as
+    # Japanese forms (对→対, 绿→録, 输→輸) and lone kana look-alikes (一→ー), which must not win.
+    ("原 来 是 録 色 的 , 対 凋 后 色 , NAND 就 ー 」 它", "原 来 是 绿 色 的 ， 对 调 后 - 色 ， NAN D 就 到 它",
+     "原来是绿色的，对调后 - 色， NAND 就到它"),
+    ("思 完 全 ー 祥 コ 亟 祥 ー 看 ー NAND 就 是 色 。", "思 完 全 一 样 ， 亻 亟 样 一 看 ， NAND 就 是 - 色 。",
+     "思完全一样，亻亟样一看， NAND 就是 - 色。"),
+    ("速 也 明 了 お 陶 ℃ MOS 甦 会 取 反 ・ 輸 入 高 屯 平 吋 , NMOS 出 彳 主 イ 。",
+     "这 也 说 明 了 知 阝 句 ℃ MOS 会 取 反 ' 输 入 高 电 平 时 ， NMOS 出 彳 主 低 。",
+     "这也说明了知阝句 ℃ MOS 会取反 ' 输入高电平时， NMOS 出彳主低。"),
+    # Real Japanese keeps the Japanese reading: kana runs and hiragana.
+    ("コ ー ヒ ー を 飲 み ま す", "コ ー 匕 ー 飲 ", "コーヒーを飲みます"),
+])
+def test_ocr_choice_on_real_screen_readings(ja, zh, expected):
+    assert select_ocr_text({"en": "", "ja": ja, "zh": zh}) == expected
+
+
 def test_marian_punctuation_round_trip():
     assert normalize_source("你好，世界！（测试）１２３。") == "你好,世界!(测试)123."
     assert restore_punctuation("すみませんが, もう一度言っていただけますか?") == "すみませんが、もう一度言っていただけますか？"
     assert restore_punctuation("価格は3.5ドルです.") == "価格は3.5ドルです。"
+
+
+def test_unknown_tokens_are_dropped():
+    service = real_service().translation.chinese_japanese
+    assert "<unk>" not in service.translate("办氵去是 - 入的红绿对调，再交给 NAND")
 
 
 def test_old_default_config_gains_chinese_ocr(tmp_path):
@@ -92,8 +114,9 @@ def test_switch_uses_other_ocr_reading():
     sentence = service.lookup("用有这个仓库权限的账号登录并授权。",
                               alternatives={"Japanese": "用有速个合庠枳限的号登隶并授経。", "Chinese": "用有这个仓库权限的账号登录并授权。"})
     assert sentence.language == "Chinese" and sentence.alternate_language == ""
-    close = service.lookup("东京都", alternatives={"Japanese": "東京都", "Chinese": "东京都"})
-    assert close.language == "Chinese" and close.alternate_language == "Japanese" and close.alternate_text == "東京都"
+    # Japanese forms the Japanese engine writes for hanzi (对→対) are not evidence either.
+    rewritten = service.lookup("原来是绿色的，对调后变成红色", alternatives={"Japanese": "原来是録色的,対凋后変成紅色"})
+    assert rewritten.language == "Chinese" and rewritten.alternate_language == ""
 
 
 def test_popup_shows_chinese_result_and_switch(qt_app):

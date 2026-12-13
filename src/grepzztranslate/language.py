@@ -32,8 +32,18 @@ def japanese_only(text: str) -> int:
     return sum(1 for c in HAN.findall(text) if _encodable(c, "cp932") and not _encodable(c, "gb2312"))
 
 
-def japanese_evidence(text: str) -> int:
-    return len(KANA.findall(text)) + japanese_only(text)
+def distinctive_kana(text: str) -> int:
+    """Hiragana, plus katakana in runs of two or more; lone katakana such as ー/イ/カ/エ are
+    what OCR makes of hanzi strokes (一, 亻, 力, 工)."""
+    text = re.sub(r"\s+", "", text)  # OCR puts spaces between CJK characters.
+    hiragana = len(re.findall(r"[\u3041-\u309f]", text))
+    runs = (m.group() for m in re.finditer(r"[\u30a1-\u30fa\u30fc]{2,}", text))
+    return hiragana + sum(len(run) for run in runs if run.strip("ー"))
+
+
+def japanese_score(japanese_reading: str, chinese_reading: str = "") -> int:
+    """Evidence that OCR'd text is Japanese, given what the Japanese and Chinese engines read."""
+    return distinctive_kana(japanese_reading) + japanese_only(chinese_reading)
 
 
 def ambiguous_han(text: str) -> bool:

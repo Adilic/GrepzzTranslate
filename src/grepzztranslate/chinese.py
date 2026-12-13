@@ -70,7 +70,8 @@ class ChineseJapaneseService:
         if any(len(sentence) > 256 for sentence in tokens):
             raise ValueError('单句过长，请缩小选区后重试。')
         results = translator.translate_batch(tokens, beam_size=4, max_decoding_length=512)
-        decoded = [''.join(result.hypotheses[0]).replace('▁', ' ').strip() for result in results]
+        decoded = [''.join(t for t in result.hypotheses[0] if t != '<unk>').replace('▁', ' ').strip()
+                   for result in results]
         if not all(decoded):
             raise RuntimeError('本次中日翻译未生成结果，请检查原文。')
         return restore_punctuation(''.join(decoded))

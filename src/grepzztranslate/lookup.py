@@ -4,7 +4,7 @@ import sys
 
 from .dictionary import EnglishDictionaryService, JapaneseDictionaryService
 from .language import (EnglishLanguageService, JapaneseLanguageService, LanguageDetector, ambiguous_han,
-                       japanese_evidence, japanese_readable, normalize, simplified_only)
+                       japanese_readable, japanese_score, normalize, simplified_only)
 from .models import LookupResult
 from .resources import ResourceManager
 from .translation import TranslationService
@@ -104,7 +104,7 @@ class LookupService:
     def _set_alternate(self, result: LookupResult, alternatives: dict[str, str]) -> None:
         def plausible_japanese(text: str, simplified: int) -> bool:
             # A couple of stray look-alikes in a clearly simplified sentence is not a Japanese reading.
-            evidence = japanese_evidence(text)
+            evidence = japanese_score(text, alternatives.get("Chinese", ""))
             return evidence > 0 and evidence * 2 >= simplified
 
         if result.language == "Japanese" and ambiguous_han(result.normalized_text) and self.translation.available("Chinese"):
