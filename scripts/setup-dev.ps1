@@ -1,4 +1,4 @@
-param([switch]$SkipDownloads)
+﻿param([switch]$SkipDownloads)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $projectRoot

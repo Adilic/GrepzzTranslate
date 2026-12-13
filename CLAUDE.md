@@ -34,6 +34,7 @@ Windows 离线屏幕查词工具（英语、日语 → 中文）。Python 3.12 +
 - 不要复制或修补 `.venv`。它写死了基础 Python 的绝对路径，换电脑或基础 Python 被删就会报 `No Python at '...'`。处理办法永远是删掉 `.venv` 重跑 `setup-dev.ps1`。
 - 不要提交 `.venv/`、模型、词库 `.db`、`config.json`、`data/`、`logs/`、`build/`、`dist/`、`*.lnk`，`.gitignore` 已经排除。
 - 程序只使用两个模型：`en_zh`（Argos，英→中，CTranslate2）和 `ja_zh_nano`（NanoSakura，日→中，ONNX Runtime）。旧的 LFM、Argos 日英后端已在 2026-12 删除，不要恢复。
+- `scripts/*.ps1` 必须保存为带 BOM 的 UTF-8。没有 BOM 时，Windows PowerShell 5.1 会按系统编码（如日文系统的 cp932）读取，中文变乱码并报语法错误。`tests/test_scripts_encoding.py` 会检查。
 - 依赖改动要同时更新 `pyproject.toml`（版本范围）和 `requirements.lock.txt`（确切版本）。
 - 运行 `build.ps1` 会改动 `dist/GrepzzTranslate/` 里的程序文件。部署时可以直接跑；平时改完代码要重新打包时，先告诉用户。
 
