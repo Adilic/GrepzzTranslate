@@ -1,5 +1,15 @@
 # 验证记录
 
+## v0.2.0 中文→日语 / 英语（2026-12-13）
+
+- 新增中文原文：中→日 OPUS-MT zho-jpn（CTranslate2 INT8，约 219 MB，CC-BY-4.0），中→英 Argos 1.9（约 74 MB）。与经英语中转方案的 25 句对照见 docs/CHINESE_MODEL_EVALUATION.md，原始输出在 docs/model-evaluations/2026-12-13/。
+- 发现 Hugging Face 上的 opus-mt-tc-big-zh-ja 词表损坏（transformers 原样运行也输出乱码），改为固定 SHA256 下载官方原始 Marian 包并本地转换。
+- 截图同时运行 Windows 日文与简体中文 OCR。实机渲染确认：日文引擎把简体中文识别成无假名形近字，中文引擎把“図書館”识别成“囡書館”；按两边专用字选取后均取对。
+- 自动测试 94 项通过（新增中文判断、OCR 选取、标点还原、旧配置迁移、真实中→日/英翻译、切换按钮、真实简中 OCR；原日文 OCR 实机测试改为同时开启中文引擎）。check-dev 新增中文模型推理和简中 OCR 检查。
+- 浮窗截图人工检查：中文结果显示日语译文假名注音、英语译文和原文；“図書館”按日语显示并提供“按中文翻译”切换。
+- 自检新增中文截图与中文 Alt+1 样本。重新构建的 dist/GrepzzTranslate/GrepzzTranslate.exe 自检 16 项全部通过（构建用 Windows PowerShell 5.1，确认 BOM 修复），更新前后 config.json 与 data/history.db 散列一致。实机截图中日文引擎的个别形近字曾误触发“按日语查词”按钮，已收紧为日语证据至少达到简体专用字一半时才提供。
+- 未覆盖：第二台电脑（需安装 zh-CN OCR 并下载 776 MB 原始包）、繁体中文、中日混排长文。
+
 ## v0.1.9 划词读取修复（2026-10-29）
 
 - 问题：在 Chrome 网页中按 Alt+1 持续提示“没有读到选中文字”。日志显示快捷键已触发、Ctrl+C 已发送，但剪贴板序号始终不变。

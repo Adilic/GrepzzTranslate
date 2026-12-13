@@ -3,6 +3,7 @@ import json
 import re
 from pathlib import Path
 
+from .chinese import ChineseJapaneseService
 from .japanese_direct import JapaneseDirectService
 
 
@@ -11,12 +12,26 @@ class TranslationService:
         self.root = root
         self.models = {}
         self.japanese_direct = JapaneseDirectService(root / "ja_zh_nano")
+        self.chinese_japanese = ChineseJapaneseService(root / "zh_ja")
+
+    def _argos_available(self, pair: str) -> bool:
+        return ((self.root / pair / "model" / "model.bin").is_file()
+                and (self.root / pair / "sentencepiece.model").is_file())
 
     def available(self, language: str) -> bool:
         if language == "Japanese":
             return self.japanese_direct.available()
-        return ((self.root / "en_zh" / "model" / "model.bin").is_file()
-                and (self.root / "en_zh" / "sentencepiece.model").is_file())
+        if language == "Chinese":
+            return self.chinese_japanese.available() and self._argos_available("zh_en")
+        return self._argos_available("en_zh")
+
+    def translate_chinese(self, text: str) -> tuple[str, str]:
+        """Chinese source to (Japanese, English)."""
+        if len(text) > 1200:
+            raise ValueError("选区文字超过 1200 字符，请分段选择，以保证翻译速度。")
+        if not self.available("Chinese"):
+            raise RuntimeError("未安装中文离线翻译模型，请运行 setup-dev.ps1 或使用包含 resources/translation 的完整发行版。")
+        return self.chinese_japanese.translate(text), self._translate_pair(text, "zh_en")
 
     def translate(self, text: str, language: str) -> str:
         if len(text) > 1200:
@@ -25,6 +40,8 @@ class TranslationService:
             raise RuntimeError("未安装离线翻译模型，请使用包含 resources/translation 的完整发行版。")
         if language == "Japanese":
             return self.japanese_direct.translate(text)
+        if language == "Chinese":
+            raise ValueError("中文原文请使用 translate_chinese")
         return self._translate_pair(text, "en_zh")
 
     def _translate_pair(self, text: str, pair: str) -> str:

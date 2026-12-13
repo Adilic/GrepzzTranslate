@@ -32,6 +32,7 @@ setup-dev 会创建本机 .venv、按锁定版本安装依赖、把项目作为�
 ```powershell
 Add-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0'
 Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
+Add-WindowsCapability -Online -Name 'Language.OCR~~~zh-CN~0.0.1.0'
 ```
 
 再回到项目目录检查和运行：
@@ -48,7 +49,7 @@ Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
 从当前项目根目录复制这些文件到第二台克隆目录的相同位置：
 
 - resources/dictionaries/english.db、japanese.db
-- resources/translation/en_zh/ 和 resources/translation/ja_zh_nano/ 两个完整文件夹（包含模型、分词器、metadata 和来源说明）。其余旧模型不需要复制。
+- resources/translation/ 下 en_zh、ja_zh_nano、zh_ja、zh_en 四个完整文件夹（包含模型、分词器、metadata 和来源说明）。其余旧模型不需要复制。中→日原始包较大（776 MB），复制 zh_ja 可省去下载与转换。
 - 可选：data/downloads/ecdict.csv，仅用于以后重新生成英语词库。build/ 中的候选模型和下载缓存无需迁移。
 
 然后仍然执行 setup-dev.ps1；它会安装第二台电脑自己的 Python 依赖，并复用上述完整资源。Sudachi 字典通过 Python 依赖安装，开发时无须从发行包搬出 system.dic。Windows OCR 必须在第二台电脑安装。
@@ -86,10 +87,11 @@ add 的路径应按实际修改调整。首次提交可能需要在每台仓库�
 ```text
 run.py → main.py → ApplicationController
 Alt+Q → hotkey.py → capture.py 截图框选
-→ worker.py 后台线程 → ocr.py Windows 本地识别
-→ lookup.py 判断语言并组织结果
+→ worker.py 后台线程 → ocr.py Windows 本地识别（英/日/简中三个引擎，按专用字选取）
+→ lookup.py 判断语言并组织结果（language.py 区分中日）
    英语：dictionary.py 查询 ECDICT，必要时 translation.py 离线翻译
    日语：language.py 用 Sudachi 分词与注音，查词或离线翻译
+   中文：chinese.py 中→日、translation.py 中→英；日语译文再用 Sudachi 注音
 → models.py LookupResult → ui.py 浮窗 / furigana.py 汉字上方假名
 → storage.py 保存本机历史
 点击外部 → outside_click.py → 隐藏浮窗，后台继续运行
@@ -97,7 +99,7 @@ Alt+Q → hotkey.py → capture.py 截图框选
 
 截图识别、读音、翻译是三件不同的事：OCR 错一个汉字，后续注音和译文都可能错；读音由 Sudachi 提供，不是翻译模型生成。当前日语机器翻译为日→中，旧版本为日→英→中；不能把模型当成精确词典。日语 SQLite 只有少量演示释义，不代表只能注音这些词。
 
-v0.1.8 主项目及日常 EXE 使用 NanoSakura 日中直译：`japanese_direct.py` 通过本地 ONNX Runtime 推理，分词器直接读取 JSON，模型首次加载后复用。资源为 `resources/translation/ja_zh_nano/`，使用 `scripts/install_japanese_direct.py` 固定版本重建，模型卡声明 MIT。同时保留英语所需 `en_zh/`；setup-dev 会自动准备这两组模型，程序和打包脚本也只认这两组。早期的 LFM、Argos 日英中转后端已移除。
+v0.1.8 主项目及日常 EXE 使用 NanoSakura 日中直译：`japanese_direct.py` 通过本地 ONNX Runtime 推理，分词器直接读取 JSON，模型首次加载后复用。资源为 `resources/translation/ja_zh_nano/`，使用 `scripts/install_japanese_direct.py` 固定版本重建，模型卡声明 MIT。同时保留英语所需 `en_zh/`；v0.2.0 增加中文原文：`zh_ja/`（OPUS-MT zho-jpn，CTranslate2 INT8，由 `scripts/install_chinese_japanese.py` 从官方原始 Marian 包转换）和 `zh_en/`（Argos）。setup-dev 会自动准备这四组模型，程序和打包脚本也只认这四组。早期的 LFM、Argos 日英中转后端已移除。
 
 Qt 主线程负责界面和快捷键，QThread 中的 worker 负责 OCR 和查询。请求编号用于防止关闭浮窗后旧结果重新出现。查词模型延迟加载并复用，实际运行不访问翻译服务。
 

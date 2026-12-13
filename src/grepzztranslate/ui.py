@@ -40,6 +40,7 @@ def clamp_position(anchor: QRect, size, available: QRect) -> QPoint:
 class LookupPopup(QWidget):
     dismissed = Signal()
     lookup_requested = Signal(str)
+    language_requested = Signal(str, str)
     recapture_requested = Signal()
 
     def __init__(self, theme: str = "light") -> None:
@@ -167,11 +168,21 @@ class LookupPopup(QWidget):
         self.clear()
         self.editor.setText(result.normalized_text)
         self.edit_button.setVisible(bool(result.normalized_text))
-        self.language.setText({"English": "EN", "Japanese": "日本語"}.get(result.language, ""))
+        self.language.setText({"English": "EN", "Japanese": "日本語", "Chinese": "中文"}.get(result.language, ""))
         self.source.setText(result.source.split(" · ")[0] or "本地查询")
         self.source.setToolTip(result.source)
         annotated = result.language == "Japanese" and bool(result.tokens)
-        if annotated:
+        if result.translations:
+            for label, text in result.translations:
+                if label == "日语" and result.target_tokens:
+                    self.label("日语译文 · 假名注音", "pos")
+                    self.body.addWidget(FuriganaText(result.target_tokens, self.theme == "dark"))
+                else:
+                    self.label(f"{label}译文", "pos")
+                    self.label(text, "meaning")
+            self.label("中文原文", "pos")
+            self.label(result.normalized_text, "muted")
+        elif annotated:
             self.label("日语原文 · 假名注音", "pos")
             self.body.addWidget(FuriganaText(result.tokens, self.theme == "dark"))
             if result.meaning:
@@ -208,6 +219,14 @@ class LookupPopup(QWidget):
             self.body.addWidget(button)
         if result.headword and result.headword.casefold() != result.normalized_text.casefold():
             self.label(f"原文  {result.normalized_text}", "muted")
+        if result.alternate_language:
+            caption = {"Chinese": "不是日语？按中文译成日语和英语", "Japanese": "不是中文？按日语查词翻译"}[result.alternate_language]
+            button = QPushButton(caption)
+            button.setObjectName("switch")
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda checked=False, text=result.alternate_text, language=result.alternate_language:
+                                   self.language_requested.emit(text, language))
+            self.body.addWidget(button)
         self.present(anchor)
 
     def show_message(self, message: str, anchor: QRect) -> None:

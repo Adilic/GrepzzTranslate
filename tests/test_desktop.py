@@ -132,5 +132,5 @@ def test_real_windows_ocr(qt_app, text, font_family):
     painter.setFont(font)
     painter.drawText(20, 60, text)
     painter.end()
-    actual = asyncio.run(OCRService(["en", "ja"]).recognize(image))
+    actual = asyncio.run(OCRService(["en", "ja", "zh"]).recognize(image))
     assert actual.strip() == text

@@ -21,4 +21,10 @@ GrepzzTranslate 在运行时不调用云服务。以下依赖及数据遵循各�
 
 NanoSakura-0.3B-Onnx 由 telecomadm1145 发布，使用作者发布的 INT8 ONNX 权重，模型卡声明 MIT；上游未单列 LICENSE 文件，原始声明完整保存在模型目录 `README-upstream.md`。固定来源：https://huggingface.co/telecomadm1145/NanoSakura-0.3B-Onnx/tree/a46f2ed2dd1b8a601f0d8f5cb381804e745fae72 。权重不作修改，文件校验值见 `provenance.json`。运行代码由本项目实现，不加载仓库中的自定义 Python 代码，不使用 trust_remote_code。
 
-ONNX Runtime（MIT）与 Hugging Face Tokenizers（Apache-2.0）使用预编译 CPU 依赖，许可证由打包脚本收集到 `licenses/`。只加载本地 ONNX / JSON 文件，ONNX Runtime 遥测已禁用。当前默认发行包包含 NanoSakura 和 Argos 英中模型，不包含 LFM、CAT 或其他评估候选。
+## 中文→日语 / 英语（v0.2.0）
+
+中→日使用 OPUS-MT 模型 `opusTCv20210807-sepvoc_transformer-big_2022-07-28`（zho-jpn），作者 Language Technology Research Group at the University of Helsinki（Jörg Tiedemann 等，OPUS-MT / Tatoeba-Challenge 项目），许可 CC-BY 4.0。来源：https://object.pouta.csc.fi/Tatoeba-MT-models/zho-jpn/opusTCv20210807-sepvoc_transformer-big_2022-07-28.zip ，SHA256 `bee6b96f9ab1abe50808374d926c2211798a2437ed684d700fc37f5da4d7d1da`。修改说明：使用 CTranslate2 MarianConverter 转为 INT8 量化格式，未重新训练；输入按上游 preprocess.sh 折叠标点，输出把 ASCII 标点还原为日文标点。上游 LICENSE 与 README 随模型目录 `resources/translation/zh_ja/` 保存。
+
+中→英使用 Argos 官方索引中的 Chinese→English 1.9 模型，下载地址与 SHA256 保存在 `resources/translation/zh_en/provenance.json`，原作者说明保存在同目录 README.md；仅提取推理模型与分词器，未改动权重。
+
+ONNX Runtime（MIT）与 Hugging Face Tokenizers（Apache-2.0）使用预编译 CPU 依赖，许可证由打包脚本收集到 `licenses/`。只加载本地 ONNX / JSON 文件，ONNX Runtime 遥测已禁用。当前默认发行包包含 NanoSakura、Argos 英中 / 中英与 OPUS-MT 中日模型，不包含 LFM、CAT 或其他评估候选。

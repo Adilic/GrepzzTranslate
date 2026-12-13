@@ -25,3 +25,9 @@ class LookupResult:
     components: list["LookupResult"] = field(default_factory=list)
     suggestions: list[str] = field(default_factory=list)
     translated: bool = False
+    # Chinese source: (target label, text) pairs, plus Sudachi tokens of the Japanese output.
+    translations: list[tuple[str, str]] = field(default_factory=list)
+    target_tokens: list[Token] = field(default_factory=list)
+    # Kana-free Han text can be either language; the popup offers a one-click switch.
+    alternate_language: str = ""
+    alternate_text: str = ""

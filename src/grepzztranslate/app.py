@@ -36,7 +36,7 @@ def app_icon() -> QIcon:
 
 class ApplicationController(QObject):
     lookup_requested = Signal(int, QImage)
-    text_lookup_requested = Signal(int, str)
+    text_lookup_requested = Signal(int, str, str)
     reload_requested = Signal()
     shutdown_requested = Signal()
 
@@ -53,6 +53,7 @@ class ApplicationController(QObject):
         self.popup = LookupPopup(config.theme)
         self.popup.dismissed.connect(self.dismiss)
         self.popup.lookup_requested.connect(self.correct_text)
+        self.popup.language_requested.connect(self.switch_language)
         self.popup.recapture_requested.connect(self.start_capture)
         self.hotkey = HotkeyManager(app)
         self.hotkey.triggered.connect(self.start_capture)
@@ -177,13 +178,16 @@ class ApplicationController(QObject):
         self.popup.show_message("正在本地识别与查询…", self.anchor)
         self.lookup_requested.emit(self.request_id, image)
 
-    def correct_text(self, text: str) -> None:
+    def correct_text(self, text: str, language: str = "") -> None:
         if self.busy or self.initializing or self.exiting:
             return
         self.request_id += 1
         self.busy = True
         self.popup.show_message("正在本地查询与翻译…", self.anchor)
-        self.text_lookup_requested.emit(self.request_id, text)
+        self.text_lookup_requested.emit(self.request_id, text, language)
+
+    def switch_language(self, text: str, language: str) -> None:
+        self.correct_text(text, language)
 
     @Slot(int, object)
     def on_result(self, request_id: int, result: LookupResult) -> None:
@@ -231,6 +235,7 @@ class ApplicationController(QObject):
             self.popup = LookupPopup(config.theme)
             self.popup.dismissed.connect(self.dismiss)
             self.popup.lookup_requested.connect(self.correct_text)
+            self.popup.language_requested.connect(self.switch_language)
             self.popup.recapture_requested.connect(self.start_capture)
             self.tray.setToolTip("GrepzzTranslate · " + config.capture_hotkey)
             self.menu.actions()[0].setText("截图查词 · " + config.capture_hotkey)

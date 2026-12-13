@@ -3,7 +3,8 @@ import re
 import sys
 
 from .dictionary import EnglishDictionaryService, JapaneseDictionaryService
-from .language import EnglishLanguageService, JapaneseLanguageService, LanguageDetector, normalize
+from .language import (EnglishLanguageService, JapaneseLanguageService, LanguageDetector, ambiguous_han,
+                       japanese_evidence, japanese_readable, normalize, simplified_only)
 from .models import LookupResult
 from .resources import ResourceManager
 from .translation import TranslationService
@@ -28,17 +29,21 @@ class LookupService:
             log.exception("Sudachi initialization failed")
             self.japanese_error = "Sudachi 读音资源不可用，请安装依赖或重新加载资源。"
 
-    def lookup(self, text: str) -> LookupResult:
+    def lookup(self, text: str, language: str = "", alternatives: dict[str, str] | None = None) -> LookupResult:
+        """language forces Japanese/Chinese; alternatives are other OCR readings of the same image."""
         normalized = normalize(text)
-        language = LanguageDetector().detect(normalized)
+        language = language or LanguageDetector().detect(normalized)
         log.info("Detected language: %s; Dictionary lookup", language)
         result = LookupResult(text, normalized, language)
         if not normalized:
             result.message = "No text recognized.\n没有识别到文字，请重新框选完整单词并留少量边距。"
             return result
         if language == "Unknown":
-            result.message = "Unsupported language.\n当前支持英语和日语，请检查识别原文。"
+            result.message = "Unsupported language.\n当前支持英语、日语和中文，请检查识别原文。"
             return result
+        self._set_alternate(result, alternatives or {})
+        if language == "Chinese":
+            return self._lookup_chinese(result)
         entry = None
         try:
             if language == "English":
@@ -94,4 +99,37 @@ class LookupService:
             log.info("Lookup failed: no definition")
         if language == "Japanese" and self.japanese_error:
             result.message = "\n".join(filter(None, [result.message, self.japanese_error]))
+        return result
+
+    def _set_alternate(self, result: LookupResult, alternatives: dict[str, str]) -> None:
+        def plausible_japanese(text: str, simplified: int) -> bool:
+            # A couple of stray look-alikes in a clearly simplified sentence is not a Japanese reading.
+            evidence = japanese_evidence(text)
+            return evidence > 0 and evidence * 2 >= simplified
+
+        if result.language == "Japanese" and ambiguous_han(result.normalized_text) and self.translation.available("Chinese"):
+            result.alternate_language = "Chinese"
+        elif result.language == "Chinese" and (japanese_readable(result.normalized_text) or plausible_japanese(
+                alternatives.get("Japanese", ""), simplified_only(result.normalized_text))):
+            result.alternate_language = "Japanese"
+        if result.alternate_language:
+            result.alternate_text = normalize(alternatives.get(result.alternate_language) or result.normalized_text)
+
+    def _lookup_chinese(self, result: LookupResult) -> LookupResult:
+        result.source = "本地离线翻译 · 中→日 OPUS-MT · 中→英 Argos"
+        try:
+            japanese, english = self.translation.translate_chinese(result.normalized_text)
+        except Exception as exc:
+            log.exception("Chinese translation failed")
+            result.message = str(exc)
+            return result
+        result.translations = [("日语", japanese), ("英语", english)]
+        result.meaning = f"{japanese}\n{english}"
+        result.translated = True
+        if self.japanese_language:
+            try:
+                result.target_tokens = self.japanese_language.analyze(japanese)
+            except Exception:
+                log.exception("Sudachi reading of translation failed")
+        log.info("Offline translation complete: Chinese")
         return result

@@ -4,21 +4,66 @@ import unicodedata
 from .models import Token
 
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]")
+KANA = re.compile(r"[\u3040-\u30ff\uff66-\uff9f]")
+HAN = re.compile(r"[\u3400-\u9fff]")
+# Common in Chinese sentences but rare as a pair inside kana-free Japanese words.
+CHINESE_MARKERS = set("我你他她它的了吗呢吧是在很没这那么")
 
 
 def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", text)).strip()
 
 
+def _encodable(char: str, encoding: str) -> bool:
+    try:
+        char.encode(encoding)
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def simplified_only(text: str) -> int:
+    """Han characters that Japanese text cannot contain (outside the Japanese character set)."""
+    return sum(1 for c in HAN.findall(text) if not _encodable(c, "cp932"))
+
+
+def japanese_only(text: str) -> int:
+    """Han characters outside Simplified Chinese (Japanese shinjitai such as 図/経, or traditional forms)."""
+    return sum(1 for c in HAN.findall(text) if _encodable(c, "cp932") and not _encodable(c, "gb2312"))
+
+
+def japanese_evidence(text: str) -> int:
+    return len(KANA.findall(text)) + japanese_only(text)
+
+
+def ambiguous_han(text: str) -> bool:
+    """Kana-free Han text that could be read as either Chinese or Japanese."""
+    return bool(HAN.search(text)) and not KANA.search(text)
+
+
+def japanese_readable(text: str) -> bool:
+    return ambiguous_han(text) and simplified_only(text) == 0
+
+
 class LanguageDetector:
     def detect(self, text: str) -> str:
-        japanese = len(JAPANESE.findall(text))
+        kana = len(KANA.findall(text))
+        han = len(HAN.findall(text))
         latin = len(re.findall(r"[A-Za-z]", text))
-        if japanese and japanese >= latin:
-            return "Japanese"
-        if latin:
+        if latin and latin > kana + han:
             return "English"
-        return "Japanese" if japanese else "Unknown"
+        if not kana + han:
+            return "English" if latin else "Unknown"
+        simplified = simplified_only(text)
+        if kana and kana >= simplified:
+            return "Japanese"
+        if simplified > japanese_only(text):
+            return "Chinese"
+        if japanese_only(text):
+            return "Japanese"
+        if len(CHINESE_MARKERS.intersection(text)) >= 2:
+            return "Chinese"
+        return "Japanese"
 
 
 def hiragana(text: str) -> str:

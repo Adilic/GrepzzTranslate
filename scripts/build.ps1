@@ -18,7 +18,10 @@ Copy-Item -LiteralPath (Join-Path $sudachiDictionary 'resources\system.dic') -De
 & $pythonExe -c "from pathlib import Path; from grepzztranslate.japanese_direct import JapaneseDirectService; raise SystemExit(0 if JapaneseDirectService(Path('resources/translation/ja_zh_nano')).available() else 1)"
 if ($LASTEXITCODE -ne 0) { throw '日中直译模型资源不完整，请运行 scripts/install_japanese_direct.py' }
 if (-not (Test-Path -LiteralPath 'resources\translation\en_zh\model\model.bin')) { throw '请先运行 scripts/install_translation_models.py 下载英中模型' }
-$pairs = @('en_zh', 'ja_zh_nano')
+if (-not (Test-Path -LiteralPath 'resources\translation\zh_en\model\model.bin')) { throw '请先运行 scripts/install_translation_models.py 下载中英模型' }
+& $pythonExe -c "from pathlib import Path; from grepzztranslate.chinese import ChineseJapaneseService; raise SystemExit(0 if ChineseJapaneseService(Path('resources/translation/zh_ja')).available() else 1)"
+if ($LASTEXITCODE -ne 0) { throw '中日直译模型资源不完整，请运行 scripts/install_chinese_japanese.py' }
+$pairs = @('en_zh', 'ja_zh_nano', 'zh_en', 'zh_ja')
 $translationBundle = Join-Path $bundle 'resources\translation'
 New-Item -ItemType Directory -Force -Path $translationBundle | Out-Null
 foreach ($pair in $pairs) {

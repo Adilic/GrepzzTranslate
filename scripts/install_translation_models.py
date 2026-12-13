@@ -1,4 +1,4 @@
-"""公式 Argos 英中モデルをローカル配布用に準備する。"""
+"""公式 Argos 英中・中英モデルをローカル配布用に準備する。"""
 import hashlib
 import argparse
 import json
@@ -9,9 +9,9 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--pairs', nargs='+', choices=['en_zh'], default=['en_zh'])
+parser.add_argument('--pairs', nargs='+', choices=['en_zh', 'zh_en'], default=['en_zh', 'zh_en'])
 args = parser.parse_args()
-for pair, version in [("en_zh", "1_9")]:
+for pair, version in [("en_zh", "1_9"), ("zh_en", "1_9")]:
     if pair not in args.pairs:
         continue
     url = f"https://argos-net.com/v1/translate-{pair}-{version}.argosmodel"

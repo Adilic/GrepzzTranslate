@@ -6,6 +6,8 @@
 
 Windows 本地英语 / 日语阅读翻译工具。**选中文字后按 Alt + 1**，直接查词或翻译，无需截图、无需手动复制；无法选中文字时，仍可按 **Alt + Q** 截图翻译。看完点击窗口外即可继续阅读，Esc 也可关闭。
 
+**v0.2.0 中文→日语 / 英语**：选中或截图中文后，同时显示日语译文（带假名注音）和英语译文。中→日使用 Helsinki-NLP OPUS-MT zho-jpn（transformer-big，转为 CTranslate2 INT8，约 **219 MB**，CC-BY-4.0），中→英使用 Argos 官方 zh→en 1.9（约 **74 MB**）。截图同时运行 Windows 日文与简体中文 OCR，按“只有日语才用的字 / 只有简体中文才用的字 / 假名”选取结果。没有假名的纯汉字（如“手机”“図書館”）默认按日语处理，浮窗底部可一键切换为按中文翻译，反之亦然。25 句实测和候选比较见 [中文模型实测](docs/CHINESE_MODEL_EVALUATION.md)；双重否定、个别用词仍可能误译。
+
 **v0.1.8 日中直译**：主程序使用 NanoSakura-0.3B INT8，直接把日语译成中文，同时保留 Sudachi 注音。权重约 **291 MB**，含分词器及元数据约 **296 MB**；英语继续使用已有词典和英中模型。开发机加载后短句通常约 0.1～0.3 秒，首次加载约 1.5～2 秒。模型卡声明 MIT 许可，来源和完整输出见 [日语模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。否定句比旧版本明显改善，孤立生词和细节仍可能误译。另修复英文排版撇号 `’` 导致否定或条件漏译的问题。
 
 **阅读浮窗**：看完后直接点击窗口外任意位置即可收起，点击会继续传给原窗口；切换应用同样收起。识别过程中点击外部会取消这次结果的显示，识别结束不会再弹回来。Esc 仍可关闭。默认使用浅色、薄荷绿和圆角阴影，OCR 原文修正框默认隐藏，点击右上角“修正”再展开。
@@ -44,8 +46,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
 .\.venv\Scripts\python.exe scripts/build_demo_dictionaries.py
 .\.venv\Scripts\python.exe scripts/install_ecdict.py
-.\.venv\Scripts\python.exe scripts/install_translation_models.py --pairs en_zh
+.\.venv\Scripts\python.exe scripts/install_translation_models.py
 .\.venv\Scripts\python.exe scripts/install_japanese_direct.py
+.\.venv\Scripts\python.exe scripts/install_chinese_japanese.py
 .\.venv\Scripts\python.exe run.py
 ```
 
@@ -68,9 +71,9 @@ py -3.12 -m venv .venv
 
 ## OCR 方案与本地资源
 
-使用 **Windows.Media.Ocr + PyWinRT**，直接调用 Windows 自带本地 OCR。英文和日文引擎在后台工作线程初始化并复用，无需 Paddle / PyTorch。图像先适度放大，限制到引擎允许的尺寸，再识别。日语引擎发现日文字符时优先采用日语结果，否则采用英文结果。
+使用 **Windows.Media.Ocr + PyWinRT**，直接调用 Windows 自带本地 OCR。英文、日文和简体中文引擎在后台工作线程初始化并复用，无需 Paddle / PyTorch。图像先适度放大，限制到引擎允许的尺寸，再识别。中文引擎识别出日文字符集里没有的简体字、且多于日文引擎看到的假名和日语专用汉字时采用中文结果；否则日语引擎发现日文字符时采用日语结果，再否则采用英文结果。
 
-目标电脑需要安装 **英语和日语的 Windows OCR 可选语言资源**。语言资源属于 Windows，不随 exe 文件夹复制。缺少某种资源时程序明确提示，其余已安装语言仍可使用。
+目标电脑需要安装 **英语、日语和简体中文的 Windows OCR 可选语言资源**。语言资源属于 Windows，不随 exe 文件夹复制。缺少某种资源时程序明确提示，其余已安装语言仍可使用。
 
 检查本机资源：
 
@@ -83,6 +86,7 @@ py -3.12 -m venv .venv
 ```powershell
 Add-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0'
 Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
+Add-WindowsCapability -Online -Name 'Language.OCR~~~zh-CN~0.0.1.0'
 ```
 
 安装后从托盘选择 **Reload Resources**。程序不会自动下载资源或更改系统设置。参考：[Microsoft OcrEngine](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine)、[OCR 语言资源](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr.ocrengine.availablerecognizerlanguages)。
@@ -103,7 +107,7 @@ Add-WindowsCapability -Online -Name 'Language.OCR~~~ja-JP~0.0.1.0'
 
 运行 `.\.venv\Scripts\python.exe scripts/install_japanese_direct.py` 安装日中模型，或直接运行 `scripts/setup-dev.ps1` 自动准备英语及日语资源。安装固定版本 ONNX 和分词器数据并校验散列，不执行模型仓库的 Python 文件。应用使用本地 ONNX Runtime CPU 推理，关闭遥测，不联网下载资源，也不需要 PyTorch。
 
-程序只使用这两组模型：`resources/translation/en_zh/`（英→中，Argos）和 `resources/translation/ja_zh_nano/`（日→中，NanoSakura）。第二台电脑先把这两个完整文件夹放到相同位置，再运行环境安装脚本即可复用；也可以只 pull 代码，运行 setup-dev 重新下载。早期评估过的 LFM、Argos 日英等候选已从代码中移除，评估记录见 [模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。
+程序只使用这四组模型：`resources/translation/en_zh/`（英→中，Argos）、`ja_zh_nano/`（日→中，NanoSakura）、`zh_ja/`（中→日，OPUS-MT）和 `zh_en/`（中→英，Argos）。中→日模型由 `scripts/install_chinese_japanese.py` 从 Helsinki 官方原始 Marian 包（约 776 MB，固定 SHA256）转换生成，转换只需项目已有的 ctranslate2，不需要 PyTorch；Hugging Face 上的同名模型词表损坏，不要改用。第二台电脑先把这四个完整文件夹放到相同位置，再运行环境安装脚本即可复用；也可以只 pull 代码，运行 setup-dev 重新下载。早期评估过的 LFM、Argos 日英等候选已从代码中移除，评估记录见 [模型实测](docs/JAPANESE_MODEL_EVALUATION.md)。
 
 ## 配置与数据
 
@@ -182,7 +186,7 @@ dist/GrepzzTranslate/
 ## 当前限制
 
 - 英语词库仍可能缺少新词、专名和特定短语。日语释义仍只有 10 个演示词条，读音覆盖范围由 Sudachi 决定。
-- Unicode 语言检测是启发式，纯中文汉字会被视为 Japanese；混合语言及 OCR 引擎结果选择可能误判。
+- Unicode 语言检测是启发式：没有假名、也没有简体专用字的纯汉字按日语处理（含“我/是/的”等两个以上中文常用字时按中文），可在浮窗一键切换；混合语言及 OCR 引擎结果选择可能误判。
 - 已有本地机器翻译；已有词级 Ruby 注音；无 TTS、账号、同步、自动更新或历史管理界面。
 - 旋转文字、竖排日语、低对比度、复杂背景和极小文字可能识别不准。
 - 每个显示器独立显示 Overlay，按 Qt 全局逻辑坐标合成截图。覆盖负坐标和混合缩放的自动测试；真实多屏、不同缩放比、HDR 仍需更多设备验证。

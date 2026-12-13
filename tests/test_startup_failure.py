@@ -19,7 +19,7 @@ def test_ocr_timeout_releases_request(qt_app, paths):
     from PySide6.QtGui import QImage
 
     class TimedOutOCR:
-        async def recognize(self, image):
+        async def recognize_detailed(self, image):
             raise TimeoutError()
 
     worker = LookupWorker(paths, Config())

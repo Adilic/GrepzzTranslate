@@ -63,10 +63,13 @@ def run_self_test(app, paths) -> int:
         controller.worker.history = HistoryRepository(paths.data / "self-test-history.db")
         samples = [("considerable", None), ("Windows", None), ("apple", None), ("経験", "けいけん"),
                    ("beautiful world", None), ("The situation deteriorated rapidly.", None), ("今日はいい天気です。", None)]
+        if controller.worker.lookup.translation.available("Chinese"):
+            samples.append(("用有这个仓库权限的账号登录并授权。", None))
         if "--selection-only" in sys.argv:
             samples = []
         for index, (text, reading) in enumerate(samples):
-            label.setStyleSheet("font-family: 'Yu Gothic', 'Segoe UI'; font-size: " + ("24px;" if len(text) > 25 else "38px;"))
+            small = len(text) > 25 or (len(text) > 12 and not text.isascii())
+            label.setStyleSheet("font-family: 'Yu Gothic', 'Microsoft YaHei', 'Segoe UI'; font-size: " + ("24px;" if small else "38px;"))
             label.setText(text)
             window.show()
             window.raise_()
@@ -87,8 +90,12 @@ def run_self_test(app, paths) -> int:
                 from .furigana import FuriganaText
                 assert result.reading and result.tokens, "日语读音丢失"
                 assert controller.popup.findChild(FuriganaText) is not None, "日语注音未显示"
+            if result.language == "Chinese":
+                from .furigana import FuriganaText
+                assert result.translations and result.target_tokens, "中文译文或日语注音丢失"
+                assert controller.popup.findChild(FuriganaText) is not None, "日语译文注音未显示"
             if index >= 4:
-                expected = ["美丽", "恶化", "天气"][index - 4]
+                expected = ["美丽", "恶化", "天气", "アカウント"][index - 4]
                 if not result.translated or expected not in (result.meaning or ""):
                     raise AssertionError(f"Expected translation of {text}; actual {result}")
             elif (result.headword or "").casefold() != text.casefold() or (reading and result.reading != reading):
@@ -131,6 +138,8 @@ def run_self_test(app, paths) -> int:
                     "現実から目をそむけずに、世の中と関わっていく。",
                     "If it doesn’t rain, I’ll go to the library tomorrow.",
                 ])
+            if controller.worker.lookup.translation.available("Chinese"):
+                selection_samples.append("我在日本住了三年，但是日语还是说得不太好。")
             for index, text in enumerate(selection_samples):
                 controller.popup.hide()
                 window.show()
@@ -188,7 +197,12 @@ def run_self_test(app, paths) -> int:
                     "この本は難しい。しかし、読む価値がないわけではない。": ("不是没有", "价值"),
                     "現実から目をそむけずに、世の中と関わっていく。": ("不逃避现实",),
                     "If it doesn’t rain, I’ll go to the library tomorrow.": ("不下雨", "图书馆"),
+                    "我在日本住了三年，但是日语还是说得不太好。": ("日本語", "Japan"),
                 }.get(text, ())
+                if text == "我在日本住了三年，但是日语还是说得不太好。":
+                    from .furigana import FuriganaText
+                    assert result.language == "Chinese" and result.target_tokens, "中文未按中文翻译"
+                    assert controller.popup.findChild(FuriganaText) is not None, "日语译文注音未显示"
                 assert all(word in result.meaning for word in expected), "关键条件或否定丢失"
                 assert clipboard.text() == "selection self-test sentinel"
                 assert controller.popup.isVisible()

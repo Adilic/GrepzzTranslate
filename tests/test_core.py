@@ -17,7 +17,9 @@ def test_normalization(text, expected):
     assert normalize(text) == expected
 
 
-@pytest.mark.parametrize("text, expected", [("経験を積む", "Japanese"), ("considerable", "English"), ("123 !", "Unknown"), ("経験 test English", "English")])
+@pytest.mark.parametrize("text, expected", [("経験を積む", "Japanese"), ("considerable", "English"), ("123 !", "Unknown"), ("経験 test English", "English"),
+    ("我们去公园吧", "Chinese"), ("图书馆", "Chinese"), ("我是学生", "Chinese"), ("図書館", "Japanese"), ("手机", "Japanese"),
+    ("具体的", "Japanese"), ("不在", "Japanese")])
 def test_language(text, expected):
     assert LanguageDetector().detect(text) == expected
 

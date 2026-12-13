@@ -38,7 +38,10 @@ def translation():
     english = service.translate("beautiful world", "English")
     japanese = service.translate("今日はいい天気です。", "Japanese")
     assert english and japanese, "模型未产生译文"
-    return f"英中={english}；日中={japanese}"
+    assert service.available("Chinese"), "缺少中文模型，运行 setup-dev.ps1"
+    zh_ja, zh_en = service.translate_chinese("今天天气很好，我们去公园散步吧。")
+    assert zh_ja and zh_en, "中文模型未产生译文"
+    return f"英中={english}；日中={japanese}；中日={zh_ja}；中英={zh_en}"
 
 
 def japanese_reading():
@@ -50,6 +53,7 @@ def ocr():
     from grepzztranslate.ocr import OCRService
     languages = OCRService.available_languages()
     assert any(x.startswith("en") for x in languages) and any(x.startswith("ja") for x in languages), f"需要安装 Windows 英日 OCR；当前：{languages}"
+    assert any(x.startswith("zh-Hans") for x in languages), f"需要安装 Windows 简体中文 OCR（zh-CN）；当前：{languages}"
     return languages
 
 

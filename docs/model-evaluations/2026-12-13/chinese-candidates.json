@@ -1,0 +1,327 @@
+[
+  {
+    "id": "zh01",
+    "category": "日常",
+    "source": "今天天气很好，我们去公园散步吧。",
+    "english_argos": "It's a nice day. Let's go for a walk in the park.",
+    "japanese_direct": "今日はいい天気なので、公園へ散歩に行こう。",
+    "seconds": {
+      "zh_en": 0.359,
+      "direct": 0.282,
+      "pivot_total": 0.53
+    },
+    "japanese_pivot": "素敵な一日です。 公園を散策しましょう。"
+  },
+  {
+    "id": "zh02",
+    "category": "日常",
+    "source": "我明天早上八点要去公司开会。",
+    "english_argos": "I'm meeting at the office tomorrow morning at 8:00.",
+    "japanese_direct": "明日の朝8時に会社に行かないと",
+    "seconds": {
+      "zh_en": 0.063,
+      "direct": 0.047,
+      "pivot_total": 0.11
+    },
+    "japanese_pivot": "明日の朝8:00にオフィスで会います。"
+  },
+  {
+    "id": "zh03",
+    "category": "否定",
+    "source": "我不是不想去，只是没有时间。",
+    "english_argos": "I don't want to go, just don't have time.",
+    "japanese_direct": "行きたくない、時間がない。",
+    "seconds": {
+      "zh_en": 0.047,
+      "direct": 0.046,
+      "pivot_total": 0.079
+    },
+    "japanese_pivot": "やりたくない、時間がない。"
+  },
+  {
+    "id": "zh04",
+    "category": "否定",
+    "source": "这家店的拉面一点也不好吃。",
+    "english_argos": "The ramen is not good at all.",
+    "japanese_direct": "この店のラーメンは美味しくない。",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.078,
+      "pivot_total": 0.062
+    },
+    "japanese_pivot": "ラーメンは全く良くありません。"
+  },
+  {
+    "id": "zh05",
+    "category": "否定",
+    "source": "他从来没有迟到过。",
+    "english_argos": "He's never been late.",
+    "japanese_direct": "彼は決して遅刻しなかった。",
+    "seconds": {
+      "zh_en": 0.016,
+      "direct": 0.031,
+      "pivot_total": 0.047
+    },
+    "japanese_pivot": "遅すぎることはない。"
+  },
+  {
+    "id": "zh06",
+    "category": "条件",
+    "source": "如果明天下雨，比赛就取消。",
+    "english_argos": "If it rains tomorrow, the race is cancelled.",
+    "japanese_direct": "明日雨が降ったら試合は中止。",
+    "seconds": {
+      "zh_en": 0.032,
+      "direct": 0.078,
+      "pivot_total": 0.063
+    },
+    "japanese_pivot": "明日は雨が降ると、レースは中止となります。"
+  },
+  {
+    "id": "zh07",
+    "category": "条件",
+    "source": "只要你努力，就一定能成功。",
+    "english_argos": "If you try, you will succeed.",
+    "japanese_direct": "努力すれば必ず成功する。",
+    "seconds": {
+      "zh_en": 0.047,
+      "direct": 0.047,
+      "pivot_total": 0.078
+    },
+    "japanese_pivot": "試してみると成功します。"
+  },
+  {
+    "id": "zh08",
+    "category": "请求",
+    "source": "请问洗手间在哪里？",
+    "english_argos": "Where's the bathroom?",
+    "japanese_direct": "トイレはどこですか？",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.032,
+      "pivot_total": 0.046
+    },
+    "japanese_pivot": "バスルームはどこですか?"
+  },
+  {
+    "id": "zh09",
+    "category": "请求",
+    "source": "能不能帮我把这份文件发给部长？",
+    "english_argos": "Could you send this to the minister for me?",
+    "japanese_direct": "この書類を大臣に送ってもらえませんか。",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.063,
+      "pivot_total": 0.062
+    },
+    "japanese_pivot": "ミニスターに送ってもらえますか?"
+  },
+  {
+    "id": "zh10",
+    "category": "请求",
+    "source": "不好意思，可以再说一遍吗？",
+    "english_argos": "Excuse me, can I say that again?",
+    "japanese_direct": "すみませんが、もう一度言っていただけますか？",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.063,
+      "pivot_total": 0.062
+    },
+    "japanese_pivot": "言い回すと、もう一度言うことができますか?"
+  },
+  {
+    "id": "zh11",
+    "category": "工作",
+    "source": "这个问题我们下周再讨论。",
+    "english_argos": "We'll discuss this next week.",
+    "japanese_direct": "この質問は来週また話します。",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.063,
+      "pivot_total": 0.062
+    },
+    "japanese_pivot": "来週のお話をします。"
+  },
+  {
+    "id": "zh12",
+    "category": "工作",
+    "source": "附件是本月的销售报告，请确认。",
+    "english_argos": "The annex is a sales report for this month, which is confirmed.",
+    "japanese_direct": "添付ファイルは、今月の販売レポートです、確認してください。",
+    "seconds": {
+      "zh_en": 0.047,
+      "direct": 0.078,
+      "pivot_total": 0.078
+    },
+    "japanese_pivot": "アネックスは、この月の営業報告です。"
+  },
+  {
+    "id": "zh13",
+    "category": "工作",
+    "source": "非常抱歉给您添麻烦了。",
+    "english_argos": "I'm sorry to bother you.",
+    "japanese_direct": "ご迷惑をおかけして申し訳ありません。",
+    "seconds": {
+      "zh_en": 0.032,
+      "direct": 0.047,
+      "pivot_total": 0.078
+    },
+    "japanese_pivot": "ご迷惑をおかけします。"
+  },
+  {
+    "id": "zh14",
+    "category": "技术",
+    "source": "用有这个仓库权限的账号登录并授权。",
+    "english_argos": "Log in and authorize it with an account number with access to this warehouse.",
+    "japanese_direct": "このリポジトリの権限を持つアカウントでログインし、許可します。",
+    "seconds": {
+      "zh_en": 0.047,
+      "direct": 0.094,
+      "pivot_total": 0.094
+    },
+    "japanese_pivot": "この倉庫へのアクセスでアカウント番号でログインして認証します。"
+  },
+  {
+    "id": "zh15",
+    "category": "技术",
+    "source": "推送被拒绝，请先拉取远端的最新提交。",
+    "english_argos": "If the delivery is refused, please remove the most recent submission from the remote end.",
+    "japanese_direct": "プッシュが拒否されました。最初にリモートから最新の送信を引き出してください。",
+    "seconds": {
+      "zh_en": 0.047,
+      "direct": 0.094,
+      "pivot_total": 0.093
+    },
+    "japanese_pivot": "配達が拒否された場合、リモートエンドから最新の投稿を削除してください。"
+  },
+  {
+    "id": "zh16",
+    "category": "技术",
+    "source": "点击窗口外任意位置即可关闭。",
+    "english_argos": "Click anywhere outside the window to close.",
+    "japanese_direct": "窓の外側の任意の位置をクリックすると閉じることができます。",
+    "seconds": {
+      "zh_en": 0.032,
+      "direct": 0.078,
+      "pivot_total": 0.063
+    },
+    "japanese_pivot": "ウィンドウの外にある場所をクリックして閉じます。"
+  },
+  {
+    "id": "zh17",
+    "category": "长句",
+    "source": "虽然这个方案成本比较高，但是从长期来看，它能大幅减少维护的工作量。",
+    "english_argos": "While the programme is costly, it can significantly reduce the maintenance workload over the long term.",
+    "japanese_direct": "このプログラムは比較的費用がかかりますが、長期的にはメンテナンスの作業量を大幅に削減することができます。",
+    "seconds": {
+      "zh_en": 0.063,
+      "direct": 0.109,
+      "pivot_total": 0.11
+    },
+    "japanese_pivot": "プログラムが高価ですが、長期にわたる保守作業負荷を大幅に削減できます。"
+  },
+  {
+    "id": "zh18",
+    "category": "长句",
+    "source": "我在日本住了三年，但是日语还是说得不太好。",
+    "english_argos": "I have lived in Japan for three years, but Japanese is still not very good.",
+    "japanese_direct": "日本に3年住んでいますが、まだ日本語がうまく話せません。",
+    "seconds": {
+      "zh_en": 0.062,
+      "direct": 0.094,
+      "pivot_total": 0.109
+    },
+    "japanese_pivot": "3年間日本に住んでいたが、日本人はまだまだあまり良くない。"
+  },
+  {
+    "id": "zh19",
+    "category": "成语",
+    "source": "他做事总是半途而废。",
+    "english_argos": "He's always done his job halfway.",
+    "japanese_direct": "彼はいつも中途半端な仕事をしています。",
+    "seconds": {
+      "zh_en": 0.031,
+      "direct": 0.078,
+      "pivot_total": 0.063
+    },
+    "japanese_pivot": "彼はいつも仕事の途中をやった。"
+  },
+  {
+    "id": "zh20",
+    "category": "口语",
+    "source": "别担心，没什么大不了的。",
+    "english_argos": "Don't worry, it's no big deal.",
+    "japanese_direct": "心配するな 大した事じゃない",
+    "seconds": {
+      "zh_en": 0.046,
+      "direct": 0.047,
+      "pivot_total": 0.078
+    },
+    "japanese_pivot": "心配しないでください、それは大きな取引ではありません。"
+  },
+  {
+    "id": "zh21",
+    "category": "单词",
+    "source": "图书馆",
+    "english_argos": "Library",
+    "japanese_direct": "図書館",
+    "seconds": {
+      "zh_en": 0.0,
+      "direct": 0.031,
+      "pivot_total": 0.0
+    },
+    "japanese_pivot": "ライブラリー"
+  },
+  {
+    "id": "zh22",
+    "category": "单词",
+    "source": "手机",
+    "english_argos": "Cell phone.",
+    "japanese_direct": "携帯電話",
+    "seconds": {
+      "zh_en": 0.015,
+      "direct": 0.032,
+      "pivot_total": 0.015
+    },
+    "japanese_pivot": "携帯電話。"
+  },
+  {
+    "id": "zh23",
+    "category": "单词",
+    "source": "下载",
+    "english_argos": "Download",
+    "japanese_direct": "ダウンロード",
+    "seconds": {
+      "zh_en": 0.015,
+      "direct": 0.016,
+      "pivot_total": 0.031
+    },
+    "japanese_pivot": "ダウンロード"
+  },
+  {
+    "id": "zh24",
+    "category": "短语",
+    "source": "保护隐私",
+    "english_argos": "Protection of privacy",
+    "japanese_direct": "プライバシーの保護",
+    "seconds": {
+      "zh_en": 0.015,
+      "direct": 0.031,
+      "pivot_total": 0.015
+    },
+    "japanese_pivot": "プライバシーの保護"
+  },
+  {
+    "id": "zh25",
+    "category": "短语",
+    "source": "生日快乐",
+    "english_argos": "Happy birthday.",
+    "japanese_direct": "ハッピーバースデー",
+    "seconds": {
+      "zh_en": 0.016,
+      "direct": 0.031,
+      "pivot_total": 0.032
+    },
+    "japanese_pivot": "ハッピーバースデー。"
+  }
+]

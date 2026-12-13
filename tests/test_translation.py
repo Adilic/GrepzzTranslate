@@ -22,7 +22,7 @@ def test_empty_enlarged_ocr_retries_original_scale():
     calls = []
     async def recognize(image, scale):
         calls.append(scale)
-        return "今日はいい天気です。" if scale == 1 else ""
+        return {"ja": "今日はいい天気です。" if scale == 1 else ""}
     service._recognize_scale = recognize
     assert asyncio.run(service.recognize(None)) == "今日はいい天気です。"
     assert calls == [2, 1]

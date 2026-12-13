@@ -63,9 +63,9 @@ class LookupWorker(QObject):
             if not self.ocr or not self.lookup:
                 raise RuntimeError("OCR 尚不可用，请安装资源后从托盘重新加载。")
             log.info("OCR started")
-            text = self.loop.run_until_complete(asyncio.wait_for(self.ocr.recognize(image), timeout=20))
+            text, candidates = self.loop.run_until_complete(asyncio.wait_for(self.ocr.recognize_detailed(image), timeout=20))
             log.info("OCR text: %s", text if self.config.log_ocr_text else f"[omitted; {len(text)} characters]")
-            self.lookup_text(request_id, text)
+            self._lookup(request_id, text, "", candidates)
         except TimeoutError:
             log.exception("OCR timed out")
             self.failed.emit(request_id, "本次识别超时，请按快捷键重新框选。")
@@ -73,12 +73,15 @@ class LookupWorker(QObject):
             log.exception("OCR / lookup failed")
             self.failed.emit(request_id, str(exc))
 
-    @Slot(int, str)
-    def lookup_text(self, request_id: int, text: str) -> None:
+    @Slot(int, str, str)
+    def lookup_text(self, request_id: int, text: str, language: str = "") -> None:
+        self._lookup(request_id, text, language, None)
+
+    def _lookup(self, request_id: int, text: str, language: str, candidates: dict[str, str] | None) -> None:
         try:
             if not self.lookup:
                 raise RuntimeError("词典尚未就绪，请重新加载资源。")
-            result = self.lookup.lookup(text)
+            result = self.lookup.lookup(text, language, candidates)
             if result.normalized_text and self.history:
                 try:
                     self.history.record(result)
